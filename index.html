@@ -9,6 +9,15 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
         body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+
+        .pamflet-dot-bg {
+            background-color: #f8fafc;
+            background-image:
+                radial-gradient(rgba(16, 185, 129, 0.14) 1.25px, transparent 1.25px),
+                radial-gradient(rgba(14, 165, 233, 0.10) 1.25px, #f8fafc 1.25px);
+            background-size: 22px 22px;
+            background-position: 0 0, 11px 11px;
+        }
     </style>
 </head>
 <body class="bg-slate-100 text-slate-700 min-h-screen">
@@ -84,31 +93,46 @@
             <div class="overflow-x-auto bg-slate-200/70 p-3 rounded-3xl border border-slate-200">
                 <div id="pamfletCanvas" class="w-[560px] mx-auto bg-white rounded-2xl overflow-hidden shadow-xl border border-slate-200 text-slate-800">
                     
-                    <!-- Header Pamflet -->
-                    <div class="bg-gradient-to-r from-slate-900 via-slate-800 to-emerald-900 text-white px-6 py-5 flex items-center justify-between gap-4">
-                        <div class="flex items-center gap-3.5">
-                            <img id="pamfletLogo" src="" alt="Logo" crossorigin="anonymous" class="w-12 h-12 rounded-xl bg-white p-1 object-contain shrink-0">
+                    <!-- Header Pamflet dengan Aksen Warna & Ornamen -->
+                    <div class="relative bg-gradient-to-r from-slate-900 via-teal-900 to-emerald-800 text-white px-6 py-5 flex items-center justify-between gap-4 overflow-hidden">
+                        <div class="pointer-events-none absolute -right-8 -top-8 w-32 h-32 rounded-full bg-amber-400/15"></div>
+                        <div class="pointer-events-none absolute right-14 -bottom-10 w-24 h-24 rounded-full bg-sky-400/15"></div>
+
+                        <div class="relative flex items-center gap-3.5">
+                            <img id="pamfletLogo" src="" alt="Logo" crossorigin="anonymous" class="w-12 h-12 rounded-xl bg-white p-1 object-contain shrink-0 ring-2 ring-amber-300/70 shadow-md">
                             <div>
-                                <span class="inline-block text-[10px] font-bold uppercase tracking-widest bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 px-2.5 py-0.5 rounded-full mb-1">
-                                    Daftar Harga Terbaru
+                                <span class="inline-block text-[10px] font-bold uppercase tracking-widest bg-amber-400/20 text-amber-200 border border-amber-300/40 px-2.5 py-0.5 rounded-full mb-1">
+                                    ★ Daftar Harga Terbaru
                                 </span>
                                 <h3 contenteditable="true" id="pamfletJudulToko" class="text-xl font-black tracking-wide outline-none leading-tight">ASHEEQA PRINTING</h3>
-                                <p contenteditable="true" id="pamfletSubjudul" class="text-[11px] text-slate-300 outline-none">Percetakan & Desain Undangan • Berkualitas & Cepat</p>
+                                <p contenteditable="true" id="pamfletSubjudul" class="text-[11px] text-emerald-100/90 outline-none">Percetakan & Desain Undangan • Berkualitas & Cepat</p>
                             </div>
                         </div>
-                        <div class="text-right shrink-0">
-                            <p class="text-[10px] uppercase tracking-wider text-emerald-300 font-bold">Order / Info WA</p>
+                        <div class="relative text-right shrink-0 bg-slate-950/35 border border-white/15 rounded-xl px-3 py-2">
+                            <p class="text-[9px] uppercase tracking-wider text-amber-300 font-bold">Order / Info WA</p>
                             <p contenteditable="true" id="pamfletWA" class="text-sm font-extrabold text-white outline-none mt-0.5">0896-9991-0769</p>
                         </div>
                     </div>
 
+                    <!-- Pita Warna Dekoratif di Bawah Header -->
+                    <div class="h-1.5 w-full grid grid-cols-4">
+                        <div class="bg-emerald-500"></div>
+                        <div class="bg-sky-500"></div>
+                        <div class="bg-amber-400"></div>
+                        <div class="bg-violet-500"></div>
+                    </div>
+
                     <!-- Isi Daftar Barang pada Pamflet -->
-                    <div id="pamfletItemsBody" class="p-5 grid grid-cols-2 gap-3.5 items-start bg-slate-50/60"></div>
+                    <div id="pamfletItemsBody" class="p-5 grid grid-cols-2 gap-3.5 items-start pamflet-dot-bg"></div>
 
                     <!-- Footer Pamflet -->
-                    <div class="bg-slate-900 text-slate-300 px-6 py-3.5 flex items-center justify-between text-[11px]">
-                        <span contenteditable="true" id="pamfletAlamat" class="outline-none">Jl. Borong Raya 2, Makassar</span>
-                        <span contenteditable="true" id="pamfletCatatanFooter" class="text-emerald-400 font-semibold outline-none">Harga sewaktu-waktu dapat berubah</span>
+                    <div class="bg-slate-900 text-slate-200 px-6 py-3.5 flex items-center justify-between text-[11px] border-t-2 border-emerald-500">
+                        <span contenteditable="true" id="pamfletAlamat" class="outline-none flex items-center gap-1.5">
+                            <i class="fas fa-map-marker-alt text-amber-400"></i>Jl. Borong Raya 2, Makassar
+                        </span>
+                        <span contenteditable="true" id="pamfletCatatanFooter" class="text-emerald-300 font-semibold outline-none bg-emerald-500/15 border border-emerald-400/25 px-2.5 py-0.5 rounded-full">
+                            Harga sewaktu-waktu dapat berubah
+                        </span>
                     </div>
 
                 </div>
@@ -171,6 +195,41 @@
 
     <script>
         let barangList = [];
+
+        const CARD_THEMES = [
+            {
+                topBar: "bg-emerald-500",
+                border: "border-emerald-200/90",
+                badge: "bg-emerald-600 text-white",
+                box: "bg-emerald-50/60 border-emerald-100",
+                price: "text-emerald-700",
+                divider: "border-emerald-200/60"
+            },
+            {
+                topBar: "bg-sky-500",
+                border: "border-sky-200/90",
+                badge: "bg-sky-600 text-white",
+                box: "bg-sky-50/60 border-sky-100",
+                price: "text-sky-700",
+                divider: "border-sky-200/60"
+            },
+            {
+                topBar: "bg-amber-500",
+                border: "border-amber-200/90",
+                badge: "bg-amber-500 text-slate-950",
+                box: "bg-amber-50/65 border-amber-100",
+                price: "text-amber-700",
+                divider: "border-amber-200/60"
+            },
+            {
+                topBar: "bg-violet-500",
+                border: "border-violet-200/90",
+                badge: "bg-violet-600 text-white",
+                box: "bg-violet-50/60 border-violet-100",
+                price: "text-violet-700",
+                divider: "border-violet-200/60"
+            }
+        ];
 
         function isApiConfigured() {
             return HARGA_API_URL && !HARGA_API_URL.includes("TEMPEL_URL_WEB_APP_SPREADSHEET_HARGA_DI_SINI");
@@ -322,14 +381,15 @@
             if (!body) return;
 
             if (!Array.isArray(barangList) || barangList.length === 0) {
-                body.className = "p-5 bg-slate-50/60";
-                body.innerHTML = `<div class="text-center py-8 text-xs text-slate-400">Tambahkan barang untuk menampilkan daftar harga di pamflet.</div>`;
+                body.className = "p-5 pamflet-dot-bg";
+                body.innerHTML = `<div class="bg-white/95 rounded-xl text-center py-8 text-xs text-slate-400 border border-slate-200">Tambahkan barang untuk menampilkan daftar harga di pamflet.</div>`;
                 return;
             }
 
-            body.className = "p-5 grid grid-cols-2 gap-3.5 items-start bg-slate-50/60";
+            body.className = "p-5 grid grid-cols-2 gap-3.5 items-start pamflet-dot-bg";
 
             const buildCardHtml = (item, i) => {
+                const theme = CARD_THEMES[i % CARD_THEMES.length];
                 const satuan = item.satuan || "pcs";
                 const tiers = Array.isArray(item.tiers) && item.tiers.length > 0
                     ? item.tiers
@@ -341,21 +401,24 @@
                         ? `${t.minQty || 1} - ${t.maxQty} ${satuan}`
                         : `${t.minQty || 1}+ ${satuan}`;
                     return `
-                        <div class="flex justify-between items-center text-xs py-1 border-b border-dashed border-slate-200/80 last:border-b-0 gap-2">
+                        <div class="flex justify-between items-center text-xs py-1 border-b border-dashed ${theme.divider} last:border-b-0 gap-2">
                             <span class="text-slate-600 font-medium">${rentang}</span>
-                            <span class="font-extrabold text-emerald-700 shrink-0">Rp ${Number(t.harga || 0).toLocaleString("id-ID")}</span>
+                            <span class="font-extrabold ${theme.price} shrink-0">Rp ${Number(t.harga || 0).toLocaleString("id-ID")}</span>
                         </div>`;
                 }).join("");
 
                 return `
-                    <div class="bg-white rounded-xl p-3.5 border border-slate-200/90 shadow-sm">
-                        <div class="flex items-center gap-2 mb-1">
-                            <span class="w-5 h-5 rounded-full bg-emerald-600 text-white text-[10px] font-black flex items-center justify-center shrink-0">${i + 1}</span>
-                            <h4 class="font-extrabold text-sm text-slate-800 leading-tight">${item.nama}</h4>
-                        </div>
-                        ${item.catatan ? `<p class="text-[11px] text-slate-400 mb-2 pl-7 leading-snug">${item.catatan}</p>` : `<div class="mb-2"></div>`}
-                        <div class="bg-slate-50 rounded-lg px-2.5 py-1.5 border border-slate-100">
-                            ${tiersRows}
+                    <div class="bg-white rounded-xl overflow-hidden border ${theme.border} shadow-sm">
+                        <div class="h-1.5 w-full ${theme.topBar}"></div>
+                        <div class="p-3.5">
+                            <div class="flex items-center gap-2 mb-1">
+                                <span class="w-5 h-5 rounded-full ${theme.badge} text-[10px] font-black flex items-center justify-center shrink-0 shadow-xs">${i + 1}</span>
+                                <h4 class="font-extrabold text-sm text-slate-800 leading-tight">${item.nama}</h4>
+                            </div>
+                            ${item.catatan ? `<p class="text-[11px] text-slate-400 mb-2 pl-7 leading-snug">${item.catatan}</p>` : `<div class="mb-2"></div>`}
+                            <div class="${theme.box} rounded-lg px-2.5 py-1.5 border">
+                                ${tiersRows}
+                            </div>
                         </div>
                     </div>`;
             };
