@@ -103,7 +103,7 @@
                     </div>
 
                     <!-- Isi Daftar Barang pada Pamflet -->
-                    <div id="pamfletItemsBody" class="p-5 grid grid-cols-1 sm:grid-cols-2 gap-3.5 bg-slate-50/60"></div>
+                    <div id="pamfletItemsBody" class="p-5 grid grid-cols-2 gap-3.5 items-start bg-slate-50/60"></div>
 
                     <!-- Footer Pamflet -->
                     <div class="bg-slate-900 text-slate-300 px-6 py-3.5 flex items-center justify-between text-[11px]">
@@ -319,37 +319,60 @@
 
         function renderPamflet() {
             const body = document.getElementById("pamfletItemsBody");
-            if (barangList.length === 0) {
-                body.innerHTML = `<div class="col-span-2 text-center py-8 text-xs text-slate-400">Tambahkan barang untuk menampilkan daftar harga di pamflet.</div>`;
+            if (!body) return;
+
+            if (!Array.isArray(barangList) || barangList.length === 0) {
+                body.className = "p-5 bg-slate-50/60";
+                body.innerHTML = `<div class="text-center py-8 text-xs text-slate-400">Tambahkan barang untuk menampilkan daftar harga di pamflet.</div>`;
                 return;
             }
 
-            body.innerHTML = barangList.map((item, i) => {
-                const tiersRows = (item.tiers || []).map(t => {
-                    const rentang = (t.maxQty === "" || t.maxQty === null || t.maxQty === undefined)
-                        ? `${t.minQty || 1}+ ${item.satuan || "pcs"}`
-                        : `${t.minQty || 1} - ${t.maxQty} ${item.satuan || "pcs"}`;
+            body.className = "p-5 grid grid-cols-2 gap-3.5 items-start bg-slate-50/60";
+
+            const buildCardHtml = (item, i) => {
+                const satuan = item.satuan || "pcs";
+                const tiers = Array.isArray(item.tiers) && item.tiers.length > 0
+                    ? item.tiers
+                    : [{ minQty: 1, maxQty: "", harga: Number(item.harga || 0) }];
+
+                const tiersRows = tiers.map(t => {
+                    const hasMax = t.maxQty !== "" && t.maxQty !== null && t.maxQty !== undefined;
+                    const rentang = hasMax
+                        ? `${t.minQty || 1} - ${t.maxQty} ${satuan}`
+                        : `${t.minQty || 1}+ ${satuan}`;
                     return `
-                        <div class="flex justify-between items-center text-xs py-1 border-b border-dashed border-slate-100 last:border-b-0">
+                        <div class="flex justify-between items-center text-xs py-1 border-b border-dashed border-slate-200/80 last:border-b-0 gap-2">
                             <span class="text-slate-600 font-medium">${rentang}</span>
-                            <span class="font-extrabold text-emerald-700">Rp ${Number(t.harga || 0).toLocaleString("id-ID")}</span>
+                            <span class="font-extrabold text-emerald-700 shrink-0">Rp ${Number(t.harga || 0).toLocaleString("id-ID")}</span>
                         </div>`;
                 }).join("");
 
                 return `
-                    <div class="bg-white rounded-xl p-3.5 border border-slate-200/90 shadow-sm flex flex-col justify-between">
-                        <div>
-                            <div class="flex items-center gap-2 mb-1">
-                                <span class="w-5 h-5 rounded-full bg-emerald-600 text-white text-[10px] font-black flex items-center justify-center shrink-0">${i + 1}</span>
-                                <h4 class="font-extrabold text-sm text-slate-800 leading-tight">${item.nama}</h4>
-                            </div>
-                            ${item.catatan ? `<p class="text-[11px] text-slate-400 mb-2 pl-7">${item.catatan}</p>` : `<div class="mb-1.5"></div>`}
+                    <div class="bg-white rounded-xl p-3.5 border border-slate-200/90 shadow-sm">
+                        <div class="flex items-center gap-2 mb-1">
+                            <span class="w-5 h-5 rounded-full bg-emerald-600 text-white text-[10px] font-black flex items-center justify-center shrink-0">${i + 1}</span>
+                            <h4 class="font-extrabold text-sm text-slate-800 leading-tight">${item.nama}</h4>
                         </div>
+                        ${item.catatan ? `<p class="text-[11px] text-slate-400 mb-2 pl-7 leading-snug">${item.catatan}</p>` : `<div class="mb-2"></div>`}
                         <div class="bg-slate-50 rounded-lg px-2.5 py-1.5 border border-slate-100">
                             ${tiersRows}
                         </div>
                     </div>`;
-            }).join("");
+            };
+
+            const leftCards = [];
+            const rightCards = [];
+
+            barangList.forEach((item, idx) => {
+                const html = buildCardHtml(item, idx);
+                if (idx % 2 === 0) leftCards.push(html);
+                else rightCards.push(html);
+            });
+
+            body.innerHTML = `
+                <div class="space-y-3.5">${leftCards.join("")}</div>
+                <div class="space-y-3.5">${rightCards.join("")}</div>
+            `;
         }
 
         function addTierField(tier = { minQty: "", maxQty: "", harga: "" }) {
