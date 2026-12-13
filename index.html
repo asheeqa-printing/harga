@@ -19,6 +19,17 @@
             background-size: 16px 16px;
         }
 
+        .card-body-pattern {
+            background-color: #fcfdfe;
+            background-image: linear-gradient(135deg, rgba(16, 185, 129, 0.035) 25%, transparent 25%),
+                              linear-gradient(225deg, rgba(245, 158, 11, 0.035) 25%, transparent 25%),
+                              linear-gradient(45deg, rgba(16, 185, 129, 0.035) 25%, transparent 25%),
+                              linear-gradient(315deg, rgba(245, 158, 11, 0.035) 25%, #fcfdfe 25%);
+            background-position: 12px 0, 12px 0, 0 0, 0 0;
+            background-size: 12px 12px;
+            background-repeat: repeat;
+        }
+
         .pamflet-card {
             break-inside: avoid;
             page-break-inside: avoid;
@@ -161,7 +172,6 @@
                             </div>
 
                             <div class="flex sm:flex-col items-center sm:items-end justify-between gap-2">
-                                <!-- Ornamen Swatch Warna Cetak -->
                                 <div class="flex items-center gap-1.5 bg-white/10 px-2.5 py-1 rounded-full border border-white/15" title="Print Color Accents">
                                     <span class="w-2.5 h-2.5 rounded-full bg-cyan-400 inline-block"></span>
                                     <span class="w-2.5 h-2.5 rounded-full bg-rose-400 inline-block"></span>
@@ -175,7 +185,6 @@
                             </div>
                         </div>
 
-                        <!-- Garis Aksen Emas-Emerald -->
                         <div class="mt-4 h-1 w-full rounded-full bg-gradient-to-r from-amber-400 via-emerald-400 to-teal-300 opacity-85"></div>
                     </div>
 
@@ -374,7 +383,7 @@
         }
 
         function hapusTierRow(btn) {
-            const tierList = btn.closest(".tier-list");
+            const tierList = btn.closest(".subvarian-box").querySelector(".tier-list");
             if (tierList.children.length <= 1) {
                 alert("Minimal harus ada 1 baris harga pada setiap ukuran.");
                 return;
@@ -517,35 +526,60 @@
             const headerClass = headerGradients[accentIdx % headerGradients.length];
 
             const subBlocksHtml = item.subVarian.map((sv, svIdx) => {
-                const subStyles = [
-                    "bg-gradient-to-r from-emerald-50 to-teal-50 text-emerald-900 border-emerald-200/80",
-                    "bg-gradient-to-r from-amber-50 to-orange-50 text-amber-900 border-amber-200/80"
+                const subThemes = [
+                    {
+                        bar: "bg-gradient-to-r from-emerald-600 to-teal-600 text-white",
+                        border: "border-emerald-200",
+                        accentLeft: "border-l-4 border-l-emerald-500",
+                        qtyPill: "bg-emerald-50 text-emerald-800 border-emerald-200",
+                        priceBadge: "bg-emerald-50 text-emerald-900 border-emerald-200/80"
+                    },
+                    {
+                        bar: "bg-gradient-to-r from-amber-500 to-orange-500 text-slate-950",
+                        border: "border-amber-200",
+                        accentLeft: "border-l-4 border-l-amber-500",
+                        qtyPill: "bg-amber-50 text-amber-900 border-amber-200",
+                        priceBadge: "bg-amber-50 text-amber-950 border-amber-200/80"
+                    }
                 ];
-                const subBarClass = subStyles[svIdx % subStyles.length];
+                const theme = subThemes[svIdx % subThemes.length];
 
-                const rowsHtml = sv.tiers.map((t, rowIdx) => `
-                    <tr class="${rowIdx % 2 === 1 ? 'bg-slate-50/80' : 'bg-white'} border-t border-slate-100">
-                        <td class="py-1.5 px-3 text-slate-600 font-medium">${formatRentangQty(t)}</td>
-                        <td class="py-1.5 px-3 text-right font-extrabold text-slate-900">Rp ${Number(t.harga || 0).toLocaleString("id-ID")}</td>
-                    </tr>
-                `).join("");
+                const rowsHtml = sv.tiers.map((t, rowIdx) => {
+                    const isLastTier = sv.tiers.length > 1 && rowIdx === sv.tiers.length - 1;
+                    return `
+                        <tr class="${rowIdx % 2 === 1 ? 'bg-slate-50/90' : 'bg-white/95'} border-t border-slate-100">
+                            <td class="py-1.5 px-2.5">
+                                <span class="inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-full border ${theme.qtyPill}">
+                                    <i class="fas fa-box-open text-[9px] opacity-75"></i>
+                                    <span>${formatRentangQty(t)}</span>
+                                </span>
+                                ${isLastTier ? '<span class="ml-1.5 inline-block text-[9px] font-extrabold uppercase tracking-wide bg-rose-100 text-rose-700 border border-rose-200 px-1.5 py-0.5 rounded-md">Hemat</span>' : ''}
+                            </td>
+                            <td class="py-1.5 px-2.5 text-right">
+                                <span class="inline-block font-black text-xs px-2.5 py-0.5 rounded-lg border ${theme.priceBadge}">
+                                    Rp ${Number(t.harga || 0).toLocaleString("id-ID")}
+                                </span>
+                            </td>
+                        </tr>
+                    `;
+                }).join("");
 
                 return `
-                    <div class="border border-slate-200/90 rounded-xl overflow-hidden">
-                        <div class="${subBarClass} px-3 py-1.5 text-xs font-extrabold border-b flex items-center justify-between gap-2">
+                    <div class="border ${theme.border} ${theme.accentLeft} rounded-xl overflow-hidden bg-white shadow-2xs">
+                        <div class="${theme.bar} px-3 py-1.5 text-xs font-extrabold flex items-center justify-between gap-2">
                             <span class="flex items-center gap-1.5 truncate">
-                                <i class="fas fa-ruler-combined text-[10px] opacity-75"></i>
+                                <i class="fas fa-ruler-combined text-[11px]"></i>
                                 <span class="truncate">${sv.label}</span>
                             </span>
-                            <span class="text-[10px] font-bold bg-white/80 px-2 py-0.5 rounded-full border border-black/5 shrink-0">
+                            <span class="text-[10px] font-black bg-white/20 backdrop-blur-xs px-2 py-0.5 rounded-full shrink-0">
                                 ${sv.tiers.length} tier
                             </span>
                         </div>
                         <table class="w-full text-xs">
                             <thead>
-                                <tr class="text-[10px] uppercase tracking-wider text-slate-400 bg-slate-50/70">
-                                    <th class="py-1 px-3 text-left">Qty</th>
-                                    <th class="py-1 px-3 text-right">Harga</th>
+                                <tr class="text-[10px] uppercase tracking-wider text-slate-500 bg-slate-100/80 border-b border-slate-200/70">
+                                    <th class="py-1 px-2.5 text-left"><i class="fas fa-sort-amount-up text-[9px] mr-1 text-slate-400"></i>Qty</th>
+                                    <th class="py-1 px-2.5 text-right">Harga <i class="fas fa-tags text-[9px] ml-1 text-slate-400"></i></th>
                                 </tr>
                             </thead>
                             <tbody>${rowsHtml}</tbody>
@@ -555,16 +589,18 @@
             }).join("");
 
             card.innerHTML = `
-                <div class="bg-gradient-to-r ${headerClass} text-white px-4 py-2.5 flex items-center justify-between gap-2 border-b-2 border-amber-400/70">
+                <div class="bg-gradient-to-r ${headerClass} text-white px-4 py-2.5 flex items-center justify-between gap-2 border-b-2 border-amber-400/80">
                     <h3 class="font-black text-sm tracking-wide uppercase flex items-center gap-2 truncate">
-                        <i class="fas fa-tag text-amber-300 text-xs shrink-0"></i>
+                        <span class="w-5 h-5 rounded-md bg-amber-400/20 border border-amber-300/40 flex items-center justify-center text-amber-300 text-[10px] shrink-0">
+                            <i class="fas fa-stamp"></i>
+                        </span>
                         <span class="truncate">${item.nama}</span>
                     </h3>
                     <span class="text-[10px] uppercase bg-amber-400/20 text-amber-200 border border-amber-300/35 px-2.5 py-0.5 rounded-full font-bold shrink-0">
                         ${item.subVarian.length} Ukuran
                     </span>
                 </div>
-                <div class="p-3 space-y-2.5">
+                <div class="card-body-pattern p-3 space-y-2.5">
                     ${subBlocksHtml}
                 </div>
             `;
