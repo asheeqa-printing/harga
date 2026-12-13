@@ -10,24 +10,60 @@
     <style>
         body {
             font-family: 'Inter', system-ui, -apple-system, sans-serif;
-            background: radial-gradient(circle at top left, #ecfdf5 0%, #f1f5f9 45%, #e2e8f0 100%);
+            background: radial-gradient(circle at top left, #dbeafe 0%, #f1f5f9 45%, #e2e8f0 100%);
         }
 
-        .pamflet-surface {
-            background-color: #ffffff;
-            background-image: radial-gradient(rgba(15, 23, 42, 0.055) 1px, transparent 1px);
-            background-size: 16px 16px;
+        /* Kotak besar pamflet dengan batas tegas dan efek smoke lembut */
+        .pamflet-frame-box {
+            background-color: #f8fafc;
+            background-image:
+                radial-gradient(circle at 12% 14%, rgba(16, 185, 129, 0.14) 0%, transparent 38%),
+                radial-gradient(circle at 88% 22%, rgba(59, 130, 246, 0.14) 0%, transparent 40%),
+                radial-gradient(circle at 22% 84%, rgba(245, 158, 11, 0.15) 0%, transparent 42%),
+                radial-gradient(circle at 82% 80%, rgba(139, 92, 246, 0.13) 0%, transparent 40%),
+                radial-gradient(rgba(15, 23, 42, 0.05) 1px, transparent 1px);
+            background-size: 100% 100%, 100% 100%, 100% 100%, 100% 100%, 16px 16px;
+            box-shadow:
+                0 20px 45px -15px rgba(15, 23, 42, 0.22),
+                0 0 0 3px #ffffff,
+                0 0 0 5px rgba(15, 23, 42, 0.22);
         }
 
-        .card-body-pattern {
-            background-color: #fcfdfe;
-            background-image: linear-gradient(135deg, rgba(16, 185, 129, 0.035) 25%, transparent 25%),
-                              linear-gradient(225deg, rgba(245, 158, 11, 0.035) 25%, transparent 25%),
-                              linear-gradient(45deg, rgba(16, 185, 129, 0.035) 25%, transparent 25%),
-                              linear-gradient(315deg, rgba(245, 158, 11, 0.035) 25%, #fcfdfe 25%);
-            background-position: 12px 0, 12px 0, 0 0, 0 0;
-            background-size: 12px 12px;
-            background-repeat: repeat;
+        /* Efek smoke color + motif halus di bagian isi kartu */
+        .smoke-body-emerald {
+            background-color: #f4fdf9;
+            background-image:
+                radial-gradient(ellipse at 15% 15%, rgba(16, 185, 129, 0.22) 0%, transparent 55%),
+                radial-gradient(ellipse at 88% 78%, rgba(20, 184, 166, 0.20) 0%, transparent 58%),
+                radial-gradient(rgba(15, 23, 42, 0.045) 1px, transparent 1px);
+            background-size: 100% 100%, 100% 100%, 12px 12px;
+        }
+
+        .smoke-body-blue {
+            background-color: #f3f8ff;
+            background-image:
+                radial-gradient(ellipse at 18% 18%, rgba(59, 130, 246, 0.22) 0%, transparent 55%),
+                radial-gradient(ellipse at 85% 82%, rgba(6, 182, 212, 0.20) 0%, transparent 58%),
+                radial-gradient(rgba(15, 23, 42, 0.045) 1px, transparent 1px);
+            background-size: 100% 100%, 100% 100%, 12px 12px;
+        }
+
+        .smoke-body-amber {
+            background-color: #fffbf2;
+            background-image:
+                radial-gradient(ellipse at 16% 16%, rgba(245, 158, 11, 0.23) 0%, transparent 55%),
+                radial-gradient(ellipse at 86% 80%, rgba(249, 115, 22, 0.18) 0%, transparent 58%),
+                radial-gradient(rgba(15, 23, 42, 0.045) 1px, transparent 1px);
+            background-size: 100% 100%, 100% 100%, 12px 12px;
+        }
+
+        .smoke-body-violet {
+            background-color: #f8f5ff;
+            background-image:
+                radial-gradient(ellipse at 16% 18%, rgba(139, 92, 246, 0.21) 0%, transparent 55%),
+                radial-gradient(ellipse at 86% 82%, rgba(236, 72, 153, 0.16) 0%, transparent 58%),
+                radial-gradient(rgba(15, 23, 42, 0.045) 1px, transparent 1px);
+            background-size: 100% 100%, 100% 100%, 12px 12px;
         }
 
         .pamflet-card {
@@ -37,15 +73,15 @@
 
         .crop-mark {
             position: absolute;
-            width: 12px;
-            height: 12px;
-            border-color: rgba(15, 23, 42, 0.28);
+            width: 14px;
+            height: 14px;
+            border-color: rgba(15, 23, 42, 0.45);
             pointer-events: none;
         }
-        .crop-tl { top: 10px; left: 10px; border-top: 2px solid; border-left: 2px solid; }
-        .crop-tr { top: 10px; right: 10px; border-top: 2px solid; border-right: 2px solid; }
-        .crop-bl { bottom: 10px; left: 10px; border-bottom: 2px solid; border-left: 2px solid; }
-        .crop-br { bottom: 10px; right: 10px; border-bottom: 2px solid; border-right: 2px solid; }
+        .crop-tl { top: 10px; left: 10px; border-top: 2.5px solid; border-left: 2.5px solid; }
+        .crop-tr { top: 10px; right: 10px; border-top: 2.5px solid; border-right: 2.5px solid; }
+        .crop-bl { bottom: 10px; left: 10px; border-bottom: 2.5px solid; border-left: 2.5px solid; }
+        .crop-br { bottom: 10px; right: 10px; border-bottom: 2.5px solid; border-right: 2.5px solid; }
     </style>
 </head>
 <body class="text-slate-800 min-h-screen p-4 md:p-8">
@@ -70,7 +106,7 @@
                     <div class="flex items-center gap-2 flex-wrap">
                         <h1 class="text-2xl font-black text-slate-900 tracking-tight">Daftar Harga & Pamflet</h1>
                         <span class="text-[10px] font-extrabold uppercase tracking-wider bg-amber-100 text-amber-800 border border-amber-300 px-2.5 py-0.5 rounded-full">
-                            Elegant Print Edition
+                            Smoke & Multi-Tone Edition
                         </span>
                     </div>
                     <p class="text-xs text-slate-500 font-medium mt-0.5">Pembagian ukuran / varian dalam satu kartu kategori dengan tinggi kolom mandiri</p>
@@ -141,9 +177,9 @@
                 </div>
             </div>
 
-            <!-- Panel Preview Pamflet -->
+            <!-- Panel Preview Pamflet (Kotak Besar) -->
             <div class="lg:col-span-7">
-                <div id="pamflet-area" class="pamflet-surface relative p-6 md:p-8 rounded-3xl shadow-lg border-2 border-slate-900/10 space-y-6 overflow-hidden">
+                <div id="pamflet-area" class="pamflet-frame-box relative p-6 md:p-8 rounded-3xl border-2 border-slate-800/80 space-y-6 overflow-hidden">
                     <!-- Ornamen Crop Marks Sudut Pamflet -->
                     <span class="crop-mark crop-tl"></span>
                     <span class="crop-mark crop-tr"></span>
@@ -151,9 +187,9 @@
                     <span class="crop-mark crop-br"></span>
 
                     <!-- Header Pamflet Elegan + Ornamen CMYK -->
-                    <div class="relative bg-gradient-to-br from-slate-950 via-slate-900 to-emerald-950 text-white p-5 md:p-6 rounded-2xl shadow-md border border-amber-400/30 overflow-hidden">
-                        <div class="absolute -right-6 -top-6 w-28 h-28 rounded-full bg-emerald-500/15 blur-xl pointer-events-none"></div>
-                        <div class="absolute right-20 -bottom-8 w-28 h-28 rounded-full bg-amber-400/15 blur-xl pointer-events-none"></div>
+                    <div class="relative bg-gradient-to-br from-slate-950 via-slate-900 to-indigo-950 text-white p-5 md:p-6 rounded-2xl shadow-md border border-amber-400/35 overflow-hidden">
+                        <div class="absolute -right-6 -top-6 w-28 h-28 rounded-full bg-emerald-500/20 blur-xl pointer-events-none"></div>
+                        <div class="absolute right-20 -bottom-8 w-28 h-28 rounded-full bg-amber-400/20 blur-xl pointer-events-none"></div>
 
                         <div class="relative flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                             <div class="flex items-center gap-3.5">
@@ -161,9 +197,7 @@
                                     <img id="pamflet-logo" src="" alt="Logo" class="w-full h-full object-contain">
                                 </div>
                                 <div>
-                                    <div class="flex items-center gap-2">
-                                        <h2 class="text-xl md:text-2xl font-black tracking-wide leading-tight text-white">ASHEEQA PRINTING</h2>
-                                    </div>
+                                    <h2 class="text-xl md:text-2xl font-black tracking-wide leading-tight text-white">ASHEEQA PRINTING</h2>
                                     <p class="text-xs font-semibold text-amber-300 flex items-center gap-1.5 mt-0.5">
                                         <i class="fas fa-sparkles text-[11px]"></i>
                                         <span>Katalog Harga & Spesifikasi Ukuran</span>
@@ -185,7 +219,7 @@
                             </div>
                         </div>
 
-                        <div class="mt-4 h-1 w-full rounded-full bg-gradient-to-r from-amber-400 via-emerald-400 to-teal-300 opacity-85"></div>
+                        <div class="mt-4 h-1 w-full rounded-full bg-gradient-to-r from-cyan-400 via-emerald-400 via-amber-400 to-rose-400 opacity-90"></div>
                     </div>
 
                     <!-- 2 Kolom Independen -->
@@ -195,7 +229,7 @@
                     </div>
 
                     <!-- Footer Pamflet Elegan -->
-                    <div class="bg-gradient-to-r from-slate-900 via-slate-900 to-slate-800 text-slate-200 px-5 py-3.5 rounded-2xl flex flex-col sm:flex-row justify-between items-center text-xs gap-2 border border-amber-400/25 shadow-sm">
+                    <div class="bg-gradient-to-r from-slate-900 via-slate-900 to-indigo-950 text-slate-200 px-5 py-3.5 rounded-2xl flex flex-col sm:flex-row justify-between items-center text-xs gap-2 border border-amber-400/30 shadow-sm">
                         <span class="flex items-center gap-2 font-semibold">
                             <span class="w-6 h-6 rounded-lg bg-emerald-500/20 border border-emerald-400/40 flex items-center justify-center text-emerald-300">
                                 <i class="fab fa-whatsapp text-sm"></i>
@@ -233,6 +267,53 @@
                         ]
                     }
                 ]
+            }
+        ];
+
+        const CARD_THEMES = [
+            {
+                cardBorder: "border-emerald-300/90",
+                header: "from-emerald-800 via-emerald-700 to-teal-700",
+                headerAccent: "border-b-2 border-amber-300",
+                badge: "bg-amber-300/20 text-amber-100 border-amber-300/40",
+                bodyClass: "smoke-body-emerald",
+                subBar: "bg-gradient-to-r from-emerald-600 to-teal-600 text-white",
+                subBorder: "border-emerald-200",
+                qtyPill: "bg-emerald-100/90 text-emerald-900 border-emerald-300",
+                priceBadge: "bg-white/95 text-emerald-950 border-emerald-300 shadow-2xs"
+            },
+            {
+                cardBorder: "border-blue-300/90",
+                header: "from-blue-900 via-blue-800 to-cyan-700",
+                headerAccent: "border-b-2 border-cyan-300",
+                badge: "bg-cyan-300/20 text-cyan-100 border-cyan-300/40",
+                bodyClass: "smoke-body-blue",
+                subBar: "bg-gradient-to-r from-blue-600 to-cyan-600 text-white",
+                subBorder: "border-blue-200",
+                qtyPill: "bg-blue-100/90 text-blue-900 border-blue-300",
+                priceBadge: "bg-white/95 text-blue-950 border-blue-300 shadow-2xs"
+            },
+            {
+                cardBorder: "border-amber-300/90",
+                header: "from-amber-800 via-amber-700 to-orange-700",
+                headerAccent: "border-b-2 border-yellow-300",
+                badge: "bg-yellow-300/20 text-yellow-100 border-yellow-300/40",
+                bodyClass: "smoke-body-amber",
+                subBar: "bg-gradient-to-r from-amber-500 to-orange-500 text-slate-950",
+                subBorder: "border-amber-200",
+                qtyPill: "bg-amber-100/90 text-amber-950 border-amber-300",
+                priceBadge: "bg-white/95 text-amber-950 border-amber-300 shadow-2xs"
+            },
+            {
+                cardBorder: "border-violet-300/90",
+                header: "from-violet-900 via-purple-800 to-fuchsia-800",
+                headerAccent: "border-b-2 border-fuchsia-300",
+                badge: "bg-fuchsia-300/20 text-fuchsia-100 border-fuchsia-300/40",
+                bodyClass: "smoke-body-violet",
+                subBar: "bg-gradient-to-r from-violet-600 to-purple-600 text-white",
+                subBorder: "border-violet-200",
+                qtyPill: "bg-violet-100/90 text-violet-950 border-violet-300",
+                priceBadge: "bg-white/95 text-violet-950 border-violet-300 shadow-2xs"
             }
         ];
 
@@ -516,44 +597,21 @@
         }
 
         function buatKartuPamflet(item, accentIdx = 0) {
+            const theme = CARD_THEMES[accentIdx % CARD_THEMES.length];
             const card = document.createElement("div");
-            card.className = "pamflet-card bg-white border border-slate-200/90 rounded-2xl overflow-hidden shadow-sm";
-
-            const headerGradients = [
-                "from-slate-900 via-slate-800 to-emerald-900",
-                "from-slate-900 via-slate-800 to-teal-900"
-            ];
-            const headerClass = headerGradients[accentIdx % headerGradients.length];
+            card.className = `pamflet-card bg-white border-2 ${theme.cardBorder} rounded-2xl overflow-hidden shadow-sm`;
 
             const subBlocksHtml = item.subVarian.map((sv, svIdx) => {
-                const subThemes = [
-                    {
-                        bar: "bg-gradient-to-r from-emerald-600 to-teal-600 text-white",
-                        border: "border-emerald-200",
-                        accentLeft: "border-l-4 border-l-emerald-500",
-                        qtyPill: "bg-emerald-50 text-emerald-800 border-emerald-200",
-                        priceBadge: "bg-emerald-50 text-emerald-900 border-emerald-200/80"
-                    },
-                    {
-                        bar: "bg-gradient-to-r from-amber-500 to-orange-500 text-slate-950",
-                        border: "border-amber-200",
-                        accentLeft: "border-l-4 border-l-amber-500",
-                        qtyPill: "bg-amber-50 text-amber-900 border-amber-200",
-                        priceBadge: "bg-amber-50 text-amber-950 border-amber-200/80"
-                    }
-                ];
-                const theme = subThemes[svIdx % subThemes.length];
-
                 const rowsHtml = sv.tiers.map((t, rowIdx) => {
                     const isLastTier = sv.tiers.length > 1 && rowIdx === sv.tiers.length - 1;
                     return `
-                        <tr class="${rowIdx % 2 === 1 ? 'bg-slate-50/90' : 'bg-white/95'} border-t border-slate-100">
+                        <tr class="${rowIdx % 2 === 1 ? 'bg-white/65' : 'bg-white/90'} border-t border-slate-200/60">
                             <td class="py-1.5 px-2.5">
                                 <span class="inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-full border ${theme.qtyPill}">
                                     <i class="fas fa-box-open text-[9px] opacity-75"></i>
                                     <span>${formatRentangQty(t)}</span>
                                 </span>
-                                ${isLastTier ? '<span class="ml-1.5 inline-block text-[9px] font-extrabold uppercase tracking-wide bg-rose-100 text-rose-700 border border-rose-200 px-1.5 py-0.5 rounded-md">Hemat</span>' : ''}
+                                ${isLastTier ? '<span class="ml-1 inline-block text-[9px] font-extrabold uppercase tracking-wide bg-rose-100 text-rose-700 border border-rose-200 px-1.5 py-0.5 rounded-md">Hemat</span>' : ''}
                             </td>
                             <td class="py-1.5 px-2.5 text-right">
                                 <span class="inline-block font-black text-xs px-2.5 py-0.5 rounded-lg border ${theme.priceBadge}">
@@ -565,21 +623,21 @@
                 }).join("");
 
                 return `
-                    <div class="border ${theme.border} ${theme.accentLeft} rounded-xl overflow-hidden bg-white shadow-2xs">
-                        <div class="${theme.bar} px-3 py-1.5 text-xs font-extrabold flex items-center justify-between gap-2">
+                    <div class="border ${theme.subBorder} rounded-xl overflow-hidden bg-white/85 backdrop-blur-2xs">
+                        <div class="${theme.subBar} px-3 py-1.5 text-xs font-extrabold flex items-center justify-between gap-2">
                             <span class="flex items-center gap-1.5 truncate">
                                 <i class="fas fa-ruler-combined text-[11px]"></i>
                                 <span class="truncate">${sv.label}</span>
                             </span>
-                            <span class="text-[10px] font-black bg-white/20 backdrop-blur-xs px-2 py-0.5 rounded-full shrink-0">
+                            <span class="text-[10px] font-black bg-white/25 px-2 py-0.5 rounded-full shrink-0">
                                 ${sv.tiers.length} tier
                             </span>
                         </div>
                         <table class="w-full text-xs">
                             <thead>
-                                <tr class="text-[10px] uppercase tracking-wider text-slate-500 bg-slate-100/80 border-b border-slate-200/70">
-                                    <th class="py-1 px-2.5 text-left"><i class="fas fa-sort-amount-up text-[9px] mr-1 text-slate-400"></i>Qty</th>
-                                    <th class="py-1 px-2.5 text-right">Harga <i class="fas fa-tags text-[9px] ml-1 text-slate-400"></i></th>
+                                <tr class="text-[10px] uppercase tracking-wider text-slate-600 bg-white/75 border-b border-slate-200/70">
+                                    <th class="py-1 px-2.5 text-left"><i class="fas fa-sort-amount-up text-[9px] mr-1 opacity-70"></i>Qty</th>
+                                    <th class="py-1 px-2.5 text-right">Harga <i class="fas fa-tags text-[9px] ml-1 opacity-70"></i></th>
                                 </tr>
                             </thead>
                             <tbody>${rowsHtml}</tbody>
@@ -589,18 +647,18 @@
             }).join("");
 
             card.innerHTML = `
-                <div class="bg-gradient-to-r ${headerClass} text-white px-4 py-2.5 flex items-center justify-between gap-2 border-b-2 border-amber-400/80">
+                <div class="bg-gradient-to-r ${theme.header} text-white px-4 py-2.5 flex items-center justify-between gap-2 ${theme.headerAccent}">
                     <h3 class="font-black text-sm tracking-wide uppercase flex items-center gap-2 truncate">
-                        <span class="w-5 h-5 rounded-md bg-amber-400/20 border border-amber-300/40 flex items-center justify-center text-amber-300 text-[10px] shrink-0">
+                        <span class="w-5 h-5 rounded-md bg-white/15 border border-white/25 flex items-center justify-center text-white text-[10px] shrink-0">
                             <i class="fas fa-stamp"></i>
                         </span>
                         <span class="truncate">${item.nama}</span>
                     </h3>
-                    <span class="text-[10px] uppercase bg-amber-400/20 text-amber-200 border border-amber-300/35 px-2.5 py-0.5 rounded-full font-bold shrink-0">
+                    <span class="text-[10px] uppercase border px-2.5 py-0.5 rounded-full font-bold shrink-0 ${theme.badge}">
                         ${item.subVarian.length} Ukuran
                     </span>
                 </div>
-                <div class="card-body-pattern p-3 space-y-2.5">
+                <div class="${theme.bodyClass} p-3 space-y-2.5">
                     ${subBlocksHtml}
                 </div>
             `;
@@ -626,7 +684,7 @@
 
         async function downloadPamflet(format) {
             const area = document.getElementById("pamflet-area");
-            const canvas = await html2canvas(area, { scale: 2, useCORS: true, backgroundColor: "#ffffff" });
+            const canvas = await html2canvas(area, { scale: 2, useCORS: true, backgroundColor: "#f8fafc" });
             const mime = format === "jpeg" ? "image/jpeg" : "image/png";
             const ext = format === "jpeg" ? "jpg" : "png";
             const link = document.createElement("a");
