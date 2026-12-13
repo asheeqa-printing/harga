@@ -3,555 +3,483 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Daftar Harga & Pamflet Otomatis - Asheeqa Printing</title>
+    <title>Asheeqa Printing - Daftar Harga & Pamflet</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <style>
-        body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
-
-        .pamflet-dot-bg {
-            background-color: #f8fafc;
-            background-image:
-                radial-gradient(rgba(16, 185, 129, 0.14) 1.25px, transparent 1.25px),
-                radial-gradient(rgba(14, 165, 233, 0.10) 1.25px, #f8fafc 1.25px);
-            background-size: 22px 22px;
-            background-position: 0 0, 11px 11px;
-        }
-    </style>
 </head>
-<body class="bg-slate-100 text-slate-700 min-h-screen">
+<body class="bg-slate-100 text-slate-800 min-h-screen p-4 md:p-8">
 
     <script>
-        // URL Web App dari Google Sheet khusus Daftar Harga (terpisah dari spreadsheet kas)
         const HARGA_API_URL = "https://script.google.com/macros/s/AKfycbz1IMWmOwhsjpVaQCZu5caC-TId_Xi2ySdLuskxiG_rS4yoG02ak3TdrYril4YpcYKe/exec";
         const LOGO_URL = "https://lh3.googleusercontent.com/d/1F055wulsiC-LDjW_NMZ4yXsMSCDj53TW";
-        const STORAGE_KEY = "asheeqa_pamflet_shared_harga_v1";
+        const HARGA_CACHE_KEY = "asheeqa_pamflet_shared_harga_v1";
     </script>
 
-    <!-- Loading Overlay -->
-    <div id="loadingOverlay" class="hidden fixed inset-0 bg-slate-900/40 backdrop-blur-[1px] flex flex-col items-center justify-center z-50">
-        <div class="bg-white px-6 py-5 rounded-2xl shadow-xl flex flex-col items-center gap-2">
-            <div class="animate-spin rounded-full h-9 w-9 border-4 border-emerald-500 border-t-transparent"></div>
-            <p id="loadingText" class="text-xs font-bold text-slate-600">Menyinkronkan ke Sheet DaftarHarga...</p>
-        </div>
-    </div>
-
-    <header class="bg-slate-900 text-white shadow-lg sticky top-0 z-20">
-        <div class="max-w-7xl mx-auto px-4 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-            <div>
-                <h1 class="text-xl font-black tracking-wide flex items-center gap-2">
-                    <i class="fas fa-image text-emerald-400"></i>
-                    Daftar Harga & Pamflet Otomatis
-                </h1>
-                <p class="text-xs text-slate-400 flex items-center gap-2">
-                    <span>Sheet DaftarHarga terpisah (dipakai bersama aplikasi kas)</span>
-                    <span id="syncStatusBadge" class="inline-block bg-slate-800 text-emerald-400 px-2 py-0.5 rounded text-[10px] font-bold">Siap</span>
-                </p>
-            </div>
-            <div class="flex flex-wrap items-center gap-2">
-                <button onclick="syncFromCloud()" class="bg-slate-800 hover:bg-slate-700 text-slate-200 px-3 py-2 rounded-xl text-xs font-bold border border-slate-700 transition">
-                    <i class="fas fa-sync-alt mr-1"></i> Refresh Cloud
-                </button>
-                <button onclick="openModal()" class="bg-emerald-500 hover:bg-emerald-600 text-white px-4 py-2 rounded-xl text-sm font-bold transition shadow">
-                    <i class="fas fa-plus mr-1"></i> Tambah Barang
-                </button>
-                <button onclick="downloadPamflet('png')" class="bg-sky-500 hover:bg-sky-600 text-white px-4 py-2 rounded-xl text-sm font-bold transition shadow">
-                    <i class="fas fa-file-image mr-1"></i> Download PNG
-                </button>
-                <button onclick="downloadPamflet('jpg')" class="bg-amber-500 hover:bg-amber-600 text-white px-4 py-2 rounded-xl text-sm font-bold transition shadow">
-                    <i class="fas fa-file-photo mr-1"></i> Download JPG
-                </button>
-            </div>
-        </div>
-    </header>
-
-    <main class="max-w-7xl mx-auto px-4 py-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-
-        <!-- Kolom Kiri: Input & Daftar Barang -->
-        <section class="lg:col-span-6 space-y-5">
-            <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 space-y-3">
-                <div class="flex items-center justify-between">
-                    <h2 class="font-bold text-slate-800 text-sm uppercase tracking-wider">Kelola Barang & Harga</h2>
-                    <span id="jumlahBarangBadge" class="text-xs font-bold bg-emerald-50 text-emerald-700 px-2.5 py-1 rounded-lg">0 Item</span>
+    <div class="max-w-7xl mx-auto space-y-8">
+        <!-- Header -->
+        <div class="bg-white p-6 rounded-3xl shadow-sm border border-slate-200 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+            <div class="flex items-center gap-4">
+                <img id="header-logo" src="" alt="Logo" class="w-14 h-14 object-contain rounded-2xl border p-1 bg-white">
+                <div>
+                    <h1 class="text-2xl font-black text-slate-900">Daftar Harga & Pamflet</h1>
+                    <p class="text-xs text-slate-500 font-medium">Kelola kategori produk beserta pembagian ukuran / varian di dalam satu tabel besar</p>
                 </div>
-                <input type="text" id="searchInput" oninput="renderDaftarKelola()" placeholder="Cari nama barang..." class="w-full px-3.5 py-2 border border-slate-200 rounded-xl text-sm outline-none focus:border-emerald-500">
+            </div>
+            <div class="flex flex-wrap gap-2">
+                <button onclick="muatDariCloud()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-4 py-2.5 rounded-xl font-bold text-xs flex items-center gap-2 transition">
+                    <i class="fas fa-sync-alt"></i> Sinkron Cloud
+                </button>
+                <button onclick="downloadPamflet('png')" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2.5 rounded-xl font-bold text-xs flex items-center gap-2 transition shadow-sm">
+                    <i class="fas fa-download"></i> Download PNG
+                </button>
+                <button onclick="downloadPamflet('jpeg')" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2.5 rounded-xl font-bold text-xs flex items-center gap-2 transition shadow-sm">
+                    <i class="fas fa-image"></i> Download JPG
+                </button>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            <!-- Panel Form Input -->
+            <div class="lg:col-span-5 bg-white p-6 rounded-3xl shadow-sm border border-slate-200 space-y-5">
+                <div class="flex items-center justify-between border-b pb-3">
+                    <h2 id="form-title" class="text-lg font-bold text-slate-800">Tambah Kategori & Ukuran</h2>
+                    <button type="button" id="btn-cancel-edit" onclick="resetForm()" class="hidden text-xs font-bold text-rose-600 hover:underline">Batal Edit</button>
+                </div>
+
+                <form id="harga-form" onsubmit="simpanItem(event)" class="space-y-4">
+                    <input type="hidden" id="edit-index" value="-1">
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1">Nama Kategori Utama</label>
+                            <input type="text" id="input-nama" required placeholder="Contoh: PIN" class="w-full p-3 border rounded-xl text-sm outline-none focus:ring-2 focus:ring-emerald-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1">Tipe Perhitungan</label>
+                            <select id="input-tipe" class="w-full p-3 border rounded-xl text-sm bg-white outline-none focus:ring-2 focus:ring-emerald-500">
+                                <option value="normal">Normal (pcs / lembar / pack)</option>
+                                <option value="spanduk">Spanduk (pembulatan >= 0.5)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="space-y-3">
+                        <div class="flex items-center justify-between">
+                            <label class="text-xs font-bold text-slate-600">Pembagian Ukuran / Kolom Varian</label>
+                            <button type="button" onclick="tambahSubVarian()" class="text-xs font-bold text-emerald-600 hover:text-emerald-700 bg-emerald-50 px-3 py-1.5 rounded-lg border border-emerald-200">
+                                + Tambah Ukuran
+                            </button>
+                        </div>
+                        <div id="subvarian-container" class="space-y-4"></div>
+                    </div>
+
+                    <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3.5 rounded-2xl shadow-md transition text-sm">
+                        <i class="fas fa-save mr-1"></i> Simpan ke Daftar Harga
+                    </button>
+                </form>
+
+                <!-- Daftar Kategori Tersimpan -->
+                <div class="pt-4 border-t space-y-3">
+                    <h3 class="text-xs font-black uppercase tracking-wider text-slate-400">Kategori Tersimpan</h3>
+                    <div id="list-kategori-admin" class="space-y-2 max-h-80 overflow-y-auto pr-1"></div>
+                </div>
             </div>
 
-            <div id="daftarKelolaList" class="space-y-3"></div>
-        </section>
-
-        <!-- Kolom Kanan: Preview Pamflet Langsung -->
-        <section class="lg:col-span-6 space-y-3">
-            <div class="flex items-center justify-between px-1">
-                <h2 class="font-bold text-slate-800 text-sm uppercase tracking-wider flex items-center gap-2">
-                    <i class="fas fa-eye text-emerald-500"></i> Preview Pamflet (Otomatis Terupdate)
-                </h2>
-                <span class="text-xs text-slate-400">Klik teks di pamflet untuk ubah judul/info</span>
-            </div>
-
-            <div class="overflow-x-auto bg-slate-200/70 p-3 rounded-3xl border border-slate-200">
-                <div id="pamfletCanvas" class="w-[560px] mx-auto bg-white rounded-2xl overflow-hidden shadow-xl border border-slate-200 text-slate-800">
-                    
-                    <!-- Header Pamflet dengan Aksen Warna & Ornamen -->
-                    <div class="relative bg-gradient-to-r from-slate-900 via-teal-900 to-emerald-800 text-white px-6 py-5 flex items-center justify-between gap-4 overflow-hidden">
-                        <div class="pointer-events-none absolute -right-8 -top-8 w-32 h-32 rounded-full bg-amber-400/15"></div>
-                        <div class="pointer-events-none absolute right-14 -bottom-10 w-24 h-24 rounded-full bg-sky-400/15"></div>
-
-                        <div class="relative flex items-center gap-3.5">
-                            <img id="pamfletLogo" src="" alt="Logo" crossorigin="anonymous" class="w-12 h-12 rounded-xl bg-white p-1 object-contain shrink-0 ring-2 ring-amber-300/70 shadow-md">
+            <!-- Panel Preview Pamflet -->
+            <div class="lg:col-span-7">
+                <div id="pamflet-area" class="bg-white p-6 md:p-8 rounded-3xl shadow-md border border-slate-200 space-y-6">
+                    <div class="flex items-center justify-between border-b-2 border-emerald-500 pb-4">
+                        <div class="flex items-center gap-3">
+                            <img id="pamflet-logo" src="" alt="Logo" class="w-12 h-12 object-contain">
                             <div>
-                                <span class="inline-block text-[10px] font-bold uppercase tracking-widest bg-amber-400/20 text-amber-200 border border-amber-300/40 px-2.5 py-0.5 rounded-full mb-1">
-                                    ★ Daftar Harga Terbaru
-                                </span>
-                                <h3 contenteditable="true" id="pamfletJudulToko" class="text-xl font-black tracking-wide outline-none leading-tight">ASHEEQA PRINTING</h3>
-                                <p contenteditable="true" id="pamfletSubjudul" class="text-[11px] text-emerald-100/90 outline-none">Percetakan & Desain Undangan • Berkualitas & Cepat</p>
+                                <h2 class="text-xl font-black text-slate-900 tracking-wide">ASHEEQA PRINTING</h2>
+                                <p class="text-xs font-semibold text-emerald-600">Daftar Harga Cetak & Ukuran</p>
                             </div>
                         </div>
-                        <div class="relative text-right shrink-0 bg-slate-950/35 border border-white/15 rounded-xl px-3 py-2">
-                            <p class="text-[9px] uppercase tracking-wider text-amber-300 font-bold">Order / Info WA</p>
-                            <p contenteditable="true" id="pamfletWA" class="text-sm font-extrabold text-white outline-none mt-0.5">0896-9991-0769</p>
-                        </div>
-                    </div>
-
-                    <!-- Pita Warna Dekoratif di Bawah Header -->
-                    <div class="h-1.5 w-full grid grid-cols-4">
-                        <div class="bg-emerald-500"></div>
-                        <div class="bg-sky-500"></div>
-                        <div class="bg-amber-400"></div>
-                        <div class="bg-violet-500"></div>
-                    </div>
-
-                    <!-- Isi Daftar Barang pada Pamflet -->
-                    <div id="pamfletItemsBody" class="p-5 grid grid-cols-2 gap-3.5 items-start pamflet-dot-bg"></div>
-
-                    <!-- Footer Pamflet -->
-                    <div class="bg-slate-900 text-slate-200 px-6 py-3.5 flex items-center justify-between text-[11px] border-t-2 border-emerald-500">
-                        <span contenteditable="true" id="pamfletAlamat" class="outline-none flex items-center gap-1.5">
-                            <i class="fas fa-map-marker-alt text-amber-400"></i>Jl. Borong Raya 2, Makassar
-                        </span>
-                        <span contenteditable="true" id="pamfletCatatanFooter" class="text-emerald-300 font-semibold outline-none bg-emerald-500/15 border border-emerald-400/25 px-2.5 py-0.5 rounded-full">
-                            Harga sewaktu-waktu dapat berubah
+                        <span class="text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 px-3 py-1 rounded-full">
+                            Jl. Borong Raya 2
                         </span>
                     </div>
 
+                    <div id="pamflet-grid" class="grid grid-cols-1 md:grid-cols-2 gap-5"></div>
+
+                    <div class="pt-4 border-t border-dashed border-slate-200 flex flex-col sm:flex-row justify-between items-center text-[11px] text-slate-500 font-medium gap-2">
+                        <span>WA Order & Konsultasi: <strong>089699910769</strong></span>
+                        <span>Harga dapat berubah sewaktu-waktu</span>
+                    </div>
                 </div>
             </div>
-        </section>
-
-    </main>
-
-    <!-- Modal Tambah / Edit Barang -->
-    <div id="modalBarang" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-40 overflow-y-auto">
-        <div class="bg-white rounded-3xl w-full max-w-lg p-6 shadow-2xl space-y-4 my-8">
-            <div class="flex justify-between items-center border-b pb-3">
-                <h3 id="modalTitle" class="text-lg font-bold text-slate-800">Tambah Barang</h3>
-                <button onclick="closeModal()" class="text-slate-400 hover:text-slate-600"><i class="fas fa-times text-lg"></i></button>
-            </div>
-
-            <form id="formBarang" onsubmit="saveBarang(event)" class="space-y-4">
-                <input type="hidden" id="editIndex" value="-1">
-
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                    <div class="sm:col-span-2">
-                        <label class="block text-xs font-bold text-slate-500 mb-1">Nama Barang *</label>
-                        <input type="text" id="inpNama" required placeholder="Contoh: ID Card PVC" class="w-full p-2.5 border rounded-xl text-sm outline-none">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-bold text-slate-500 mb-1">Satuan</label>
-                        <input type="text" id="inpSatuan" value="pcs" placeholder="pcs / meter" class="w-full p-2.5 border rounded-xl text-sm outline-none">
-                    </div>
-                </div>
-
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div>
-                        <label class="block text-xs font-bold text-slate-500 mb-1">Aturan Hitung (Kas)</label>
-                        <select id="inpTipe" class="w-full p-2.5 border rounded-xl text-sm bg-white outline-none">
-                            <option value="normal">Normal</option>
-                            <option value="spanduk">Spanduk (&lt;0,5 tetap, &gt;=0,5 naik)</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label class="block text-xs font-bold text-slate-500 mb-1">Keterangan Singkat</label>
-                        <input type="text" id="inpCatatan" placeholder="Contoh: Cetak 2 sisi" class="w-full p-2.5 border rounded-xl text-sm outline-none">
-                    </div>
-                </div>
-
-                <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200 space-y-2.5">
-                    <div class="flex justify-between items-center">
-                        <label class="text-xs font-bold text-slate-700">Harga Berdasarkan Qty</label>
-                        <button type="button" onclick="addTierField()" class="text-emerald-600 hover:underline text-xs font-bold">+ Tambah Rentang Qty</button>
-                    </div>
-                    <div id="tiersContainer" class="space-y-2"></div>
-                </div>
-
-                <div class="flex gap-3 pt-2">
-                    <button type="button" onclick="closeModal()" class="w-1/2 bg-slate-100 hover:bg-slate-200 py-3 rounded-xl font-bold text-sm">Batal</button>
-                    <button type="submit" class="w-1/2 bg-emerald-500 hover:bg-emerald-600 text-white py-3 rounded-xl font-bold text-sm shadow">Simpan</button>
-                </div>
-            </form>
         </div>
     </div>
 
     <script>
-        let barangList = [];
-
-        const CARD_THEMES = [
+        const DEFAULT_DATA = [
             {
-                topBar: "bg-emerald-500",
-                border: "border-emerald-200/90",
-                badge: "bg-emerald-600 text-white",
-                box: "bg-emerald-50/60 border-emerald-100",
-                price: "text-emerald-700",
-                divider: "border-emerald-200/60"
-            },
-            {
-                topBar: "bg-sky-500",
-                border: "border-sky-200/90",
-                badge: "bg-sky-600 text-white",
-                box: "bg-sky-50/60 border-sky-100",
-                price: "text-sky-700",
-                divider: "border-sky-200/60"
-            },
-            {
-                topBar: "bg-amber-500",
-                border: "border-amber-200/90",
-                badge: "bg-amber-500 text-slate-950",
-                box: "bg-amber-50/65 border-amber-100",
-                price: "text-amber-700",
-                divider: "border-amber-200/60"
-            },
-            {
-                topBar: "bg-violet-500",
-                border: "border-violet-200/90",
-                badge: "bg-violet-600 text-white",
-                box: "bg-violet-50/60 border-violet-100",
-                price: "text-violet-700",
-                divider: "border-violet-200/60"
+                nama: "PIN",
+                tipe: "normal",
+                subVarian: [
+                    {
+                        label: "Ukuran 44 mm",
+                        tiers: [
+                            { minQty: 1, maxQty: 49, harga: 3500 },
+                            { minQty: 50, maxQty: "", harga: 2500 }
+                        ]
+                    },
+                    {
+                        label: "Ukuran 58 mm",
+                        tiers: [
+                            { minQty: 1, maxQty: 49, harga: 4000 },
+                            { minQty: 50, maxQty: "", harga: 3000 }
+                        ]
+                    }
+                ]
             }
         ];
 
-        function isApiConfigured() {
-            return HARGA_API_URL && !HARGA_API_URL.includes("TEMPEL_URL_WEB_APP_SPREADSHEET_HARGA_DI_SINI");
-        }
+        let daftarHarga = [];
 
-        function setLoading(show, text = "Menyinkronkan ke Sheet DaftarHarga...") {
-            document.getElementById("loadingText").innerText = text;
-            document.getElementById("loadingOverlay").classList[show ? "remove" : "add"]("hidden");
-        }
+        function normalisasiKategori(item) {
+            if (Array.isArray(item.subVarian) && item.subVarian.length > 0) {
+                return {
+                    nama: String(item.nama || "").trim(),
+                    tipe: item.tipe || "normal",
+                    subVarian: item.subVarian.map(sv => ({
+                        label: String(sv.label || "Ukuran Standar").trim(),
+                        tiers: Array.isArray(sv.tiers) && sv.tiers.length > 0
+                            ? sv.tiers.map(t => ({
+                                minQty: Number(t.minQty || 1),
+                                maxQty: (t.maxQty === "" || t.maxQty === null || t.maxQty === undefined) ? "" : Number(t.maxQty),
+                                harga: Number(t.harga || 0)
+                            }))
+                            : [{ minQty: 1, maxQty: "", harga: 0 }]
+                    }))
+                };
+            }
 
-        function setSyncBadge(text, ok = true) {
-            const el = document.getElementById("syncStatusBadge");
-            el.innerText = text;
-            el.className = `inline-block px-2 py-0.5 rounded text-[10px] font-bold ${ok ? "bg-slate-800 text-emerald-400" : "bg-rose-950 text-rose-300"}`;
-        }
-
-        function normalizeItem(raw) {
-            const tiers = Array.isArray(raw.tiers) && raw.tiers.length > 0
-                ? raw.tiers.map(t => ({
+            // Kompatibel dengan format lama (tiers langsung di root item)
+            const fallbackTiers = Array.isArray(item.tiers) && item.tiers.length > 0
+                ? item.tiers.map(t => ({
                     minQty: Number(t.minQty || 1),
                     maxQty: (t.maxQty === "" || t.maxQty === null || t.maxQty === undefined) ? "" : Number(t.maxQty),
                     harga: Number(t.harga || 0)
                 }))
-                : [{ minQty: 1, maxQty: "", harga: Number(raw.harga || 0) }];
+                : [{ minQty: 1, maxQty: "", harga: Number(item.harga || 0) }];
 
             return {
-                nama: String(raw.nama || "").trim(),
-                satuan: String(raw.satuan || "pcs").trim(),
-                catatan: String(raw.catatan || "").trim(),
-                tipe: raw.tipe || "normal",
-                harga: tiers[0] ? Number(tiers[0].harga || 0) : 0,
-                tiers
+                nama: String(item.nama || "").trim(),
+                tipe: item.tipe || "normal",
+                subVarian: [
+                    {
+                        label: "Standar",
+                        tiers: fallbackTiers
+                    }
+                ]
             };
         }
 
-        function loadLocalCache() {
-            const raw = localStorage.getItem(STORAGE_KEY);
-            if (!raw) return;
+        function simpanCache() {
+            localStorage.setItem(HARGA_CACHE_KEY, JSON.stringify(daftarHarga));
+        }
+
+        function loadAwal() {
+            document.getElementById("header-logo").src = LOGO_URL;
+            document.getElementById("pamflet-logo").src = LOGO_URL;
+
             try {
-                const parsed = JSON.parse(raw);
-                if (Array.isArray(parsed)) barangList = parsed.map(normalizeItem);
-            } catch (e) { console.error(e); }
-        }
-
-        function saveLocalCache() {
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(barangList));
-        }
-
-        async function syncFromCloud() {
-            if (!isApiConfigured()) {
-                setSyncBadge("Lokal (URL Harga Belum Diisi)", false);
-                return;
+                const raw = localStorage.getItem(HARGA_CACHE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (Array.isArray(parsed) && parsed.length > 0) {
+                        daftarHarga = parsed.map(normalisasiKategori).filter(i => i.nama);
+                    }
+                }
+            } catch (e) {
+                console.error("Gagal baca cache:", e);
             }
-            setLoading(true, "Mengambil data dari Sheet DaftarHarga...");
+
+            if (daftarHarga.length === 0) {
+                daftarHarga = DEFAULT_DATA.map(normalisasiKategori);
+                simpanCache();
+            }
+
+            resetForm();
+            renderSemua();
+        }
+
+        async function muatDariCloud() {
             try {
                 const res = await fetch(`${HARGA_API_URL}?action=getKategori`);
                 const data = await res.json();
-                if (Array.isArray(data)) {
-                    barangList = data.map(normalizeItem);
-                    saveLocalCache();
-                    setSyncBadge("Tersinkron Sheet DaftarHarga", true);
+                if (Array.isArray(data) && data.length > 0) {
+                    daftarHarga = data.map(normalisasiKategori).filter(i => i.nama);
+                    simpanCache();
+                    renderSemua();
                 }
             } catch (e) {
-                console.error("Gagal ambil data cloud:", e);
-                setSyncBadge("Mode Offline (Cache Lokal)", false);
+                console.error("Sinkron cloud gagal:", e);
             }
-            renderAll();
-            setLoading(false);
         }
 
-        async function pushToCloud() {
-            saveLocalCache();
-            if (!isApiConfigured()) {
-                setSyncBadge("Tersimpan Lokal", false);
+        function tambahSubVarian(dataSub = null) {
+            const container = document.getElementById("subvarian-container");
+            const idx = container.children.length;
+            const sub = dataSub || {
+                label: idx === 0 ? "Ukuran 44 mm" : idx === 1 ? "Ukuran 58 mm" : `Ukuran ${idx + 1}`,
+                tiers: [{ minQty: 1, maxQty: "", harga: 0 }]
+            };
+
+            const box = document.createElement("div");
+            box.className = "subvarian-box bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-3";
+            box.innerHTML = `
+                <div class="flex items-center justify-between gap-2">
+                    <div class="flex-1">
+                        <label class="block text-[11px] font-bold text-slate-500 mb-1">Label Ukuran / Kolom</label>
+                        <input type="text" class="sub-label w-full p-2.5 bg-white border rounded-xl text-xs font-semibold outline-none focus:ring-2 focus:ring-emerald-500" value="${sub.label.replace(/"/g, '&quot;')}" placeholder="Contoh: Ukuran 44 mm">
+                    </div>
+                    <button type="button" onclick="hapusSubVarian(this)" class="mt-4 text-rose-500 hover:bg-rose-50 p-2 rounded-xl transition" title="Hapus Ukuran">
+                        <i class="fas fa-trash-alt text-xs"></i>
+                    </button>
+                </div>
+
+                <div class="space-y-2">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[11px] font-bold text-slate-500">Tier Harga</span>
+                        <button type="button" onclick="tambahTierRow(this)" class="text-[11px] font-bold text-blue-600 hover:underline">+ Tambah Tier</button>
+                    </div>
+                    <div class="tier-list space-y-2"></div>
+                </div>
+            `;
+
+            container.appendChild(box);
+            const tierListEl = box.querySelector(".tier-list");
+            sub.tiers.forEach(t => tierListEl.appendChild(buatTierRow(t)));
+        }
+
+        function hapusSubVarian(btn) {
+            const container = document.getElementById("subvarian-container");
+            if (container.children.length <= 1) {
+                alert("Minimal harus ada 1 ukuran/varian.");
                 return;
             }
-            setLoading(true, "Menyimpan ke Sheet DaftarHarga...");
-            try {
-                await fetch(HARGA_API_URL, {
-                    method: "POST",
-                    mode: "no-cors",
-                    headers: { "Content-Type": "text/plain" },
-                    body: JSON.stringify({
-                        tipe: "SimpanKategori",
-                        list: barangList
-                    })
-                });
-                setSyncBadge("Tersimpan ke Sheet DaftarHarga", true);
-            } catch (e) {
-                console.error("Gagal simpan ke cloud:", e);
-                setSyncBadge("Gagal Sync (Tersimpan Lokal)", false);
+            btn.closest(".subvarian-box").remove();
+        }
+
+        function buatTierRow(t = { minQty: 1, maxQty: "", harga: 0 }) {
+            const row = document.createElement("div");
+            row.className = "tier-row grid grid-cols-12 gap-2 items-center";
+            row.innerHTML = `
+                <input type="number" min="1" placeholder="Min" value="${t.minQty ?? 1}" class="tier-min col-span-3 p-2 bg-white border rounded-lg text-xs outline-none">
+                <input type="number" min="1" placeholder="Max" value="${t.maxQty ?? ""}" class="tier-max col-span-3 p-2 bg-white border rounded-lg text-xs outline-none">
+                <input type="number" min="0" placeholder="Harga" value="${t.harga ?? 0}" class="tier-harga col-span-4 p-2 bg-white border rounded-lg text-xs outline-none">
+                <button type="button" onclick="hapusTierRow(this)" class="col-span-2 text-rose-500 hover:bg-rose-50 p-2 rounded-lg text-xs text-center">
+                    <i class="fas fa-times"></i>
+                </button>
+            `;
+            return row;
+        }
+
+        function tambahTierRow(btn) {
+            const tierList = btn.closest(".subvarian-box").querySelector(".tier-list");
+            tierList.appendChild(buatTierRow());
+        }
+
+        function hapusTierRow(btn) {
+            const tierList = btn.closest(".tier-list");
+            if (tierList.children.length <= 1) {
+                alert("Minimal harus ada 1 baris harga pada setiap ukuran.");
+                return;
             }
-            setTimeout(() => setLoading(false), 1200);
+            btn.closest(".tier-row").remove();
         }
 
-        function formatRupiahInput(el) {
-            const digits = el.value.replace(/[^0-9]/g, "");
-            el.value = digits ? Number(digits).toLocaleString("id-ID") : "";
+        function simpanItem(e) {
+            e.preventDefault();
+            const nama = document.getElementById("input-nama").value.trim();
+            const tipe = document.getElementById("input-tipe").value;
+            const editIndex = Number(document.getElementById("edit-index").value);
+
+            if (!nama) return;
+
+            const subVarian = [];
+            document.querySelectorAll(".subvarian-box").forEach((box, idx) => {
+                const label = box.querySelector(".sub-label").value.trim() || `Ukuran ${idx + 1}`;
+                const tiers = [];
+                box.querySelectorAll(".tier-row").forEach(row => {
+                    const minQty = Number(row.querySelector(".tier-min").value || 1);
+                    const maxRaw = row.querySelector(".tier-max").value;
+                    const maxQty = maxRaw === "" ? "" : Number(maxRaw);
+                    const harga = Number(row.querySelector(".tier-harga").value || 0);
+                    tiers.push({ minQty, maxQty, harga });
+                });
+                subVarian.push({ label, tiers });
+            });
+
+            const itemBaru = normalisasiKategori({ nama, tipe, subVarian });
+
+            if (editIndex >= 0 && daftarHarga[editIndex]) {
+                daftarHarga[editIndex] = itemBaru;
+            } else {
+                daftarHarga.push(itemBaru);
+            }
+
+            simpanCache();
+            resetForm();
+            renderSemua();
         }
 
-        function parseRupiah(val) {
-            return Number(String(val || "0").replace(/[^0-9]/g, "")) || 0;
+        function editItem(index) {
+            const item = daftarHarga[index];
+            if (!item) return;
+
+            document.getElementById("edit-index").value = index;
+            document.getElementById("input-nama").value = item.nama;
+            document.getElementById("input-tipe").value = item.tipe;
+            document.getElementById("form-title").innerText = "Edit Kategori & Ukuran";
+            document.getElementById("btn-cancel-edit").classList.remove("hidden");
+
+            const container = document.getElementById("subvarian-container");
+            container.innerHTML = "";
+            item.subVarian.forEach(sv => tambahSubVarian(sv));
         }
 
-        function renderAll() {
-            document.getElementById("jumlahBarangBadge").innerText = `${barangList.length} Item`;
-            renderDaftarKelola();
+        function hapusItem(index) {
+            if (!confirm("Hapus kategori beserta ukuran di dalamnya?")) return;
+            daftarHarga.splice(index, 1);
+            simpanCache();
+            resetForm();
+            renderSemua();
+        }
+
+        function resetForm() {
+            document.getElementById("harga-form").reset();
+            document.getElementById("edit-index").value = "-1";
+            document.getElementById("form-title").innerText = "Tambah Kategori & Ukuran";
+            document.getElementById("btn-cancel-edit").classList.add("hidden");
+
+            const container = document.getElementById("subvarian-container");
+            container.innerHTML = "";
+            tambahSubVarian({
+                label: "Ukuran 44 mm",
+                tiers: [
+                    { minQty: 1, maxQty: 49, harga: 3500 },
+                    { minQty: 50, maxQty: "", harga: 2500 }
+                ]
+            });
+            tambahSubVarian({
+                label: "Ukuran 58 mm",
+                tiers: [
+                    { minQty: 1, maxQty: 49, harga: 4000 },
+                    { minQty: 50, maxQty: "", harga: 3000 }
+                ]
+            });
+        }
+
+        function formatRentangQty(t) {
+            if (t.maxQty === "" || t.maxQty === null || t.maxQty === undefined) {
+                return `≥ ${t.minQty}`;
+            }
+            if (Number(t.minQty) === Number(t.maxQty)) {
+                return `${t.minQty}`;
+            }
+            return `${t.minQty} - ${t.maxQty}`;
+        }
+
+        function renderSemua() {
+            renderAdminList();
             renderPamflet();
         }
 
-        function renderDaftarKelola() {
-            const q = document.getElementById("searchInput").value.trim().toLowerCase();
-            const wrap = document.getElementById("daftarKelolaList");
+        function renderAdminList() {
+            const el = document.getElementById("list-kategori-admin");
+            el.innerHTML = "";
 
-            const rows = barangList
-                .map((item, idx) => ({ item, idx }))
-                .filter(({ item }) => !q || `${item.nama} ${item.catatan || ""}`.toLowerCase().includes(q));
-
-            if (rows.length === 0) {
-                wrap.innerHTML = `<div class="bg-white p-6 rounded-2xl text-center text-sm text-slate-400 border border-slate-100">Belum ada barang. Klik "+ Tambah Barang".</div>`;
-                return;
-            }
-
-            wrap.innerHTML = rows.map(({ item, idx }) => {
-                const tierRingkas = (item.tiers || []).map(t => {
-                    const rentang = (t.maxQty === "" || t.maxQty === null || t.maxQty === undefined)
-                        ? `${t.minQty || 1}+ ${item.satuan || "pcs"}`
-                        : `${t.minQty || 1}-${t.maxQty} ${item.satuan || "pcs"}`;
-                    return `<span class="inline-block bg-slate-100 text-slate-700 text-xs font-semibold px-2.5 py-1 rounded-lg mr-1.5 mb-1">${rentang}: <strong class="text-emerald-600">Rp ${Number(t.harga || 0).toLocaleString("id-ID")}</strong></span>`;
-                }).join("");
-
-                return `
-                    <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 flex items-start justify-between gap-3">
-                        <div class="space-y-1.5">
-                            <h3 class="font-bold text-slate-800 text-base">${item.nama}</h3>
-                            ${item.catatan ? `<p class="text-xs text-slate-400">${item.catatan}</p>` : ""}
-                            <div class="pt-0.5">${tierRingkas}</div>
-                        </div>
-                        <div class="flex gap-1.5 shrink-0">
-                            <button onclick="openModal(${idx})" class="px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-700 text-xs font-bold"><i class="fas fa-edit"></i></button>
-                            <button onclick="deleteBarang(${idx})" class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold"><i class="fas fa-trash"></i></button>
-                        </div>
-                    </div>`;
-            }).join("");
+            daftarHarga.forEach((item, idx) => {
+                const subNames = item.subVarian.map(s => s.label).join(", ");
+                const div = document.createElement("div");
+                div.className = "flex items-center justify-between bg-slate-50 border border-slate-200 rounded-2xl p-3";
+                div.innerHTML = `
+                    <div>
+                        <p class="font-bold text-sm text-slate-800">${item.nama}</p>
+                        <p class="text-[11px] text-slate-500">Kolom/Ukuran: ${subNames}</p>
+                    </div>
+                    <div class="flex gap-1">
+                        <button type="button" onclick="editItem(${idx})" class="text-amber-600 hover:bg-amber-50 p-2 rounded-lg text-xs" title="Edit">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button type="button" onclick="hapusItem(${idx})" class="text-rose-600 hover:bg-rose-50 p-2 rounded-lg text-xs" title="Hapus">
+                            <i class="fas fa-trash-alt"></i>
+                        </button>
+                    </div>
+                `;
+                el.appendChild(div);
+            });
         }
 
         function renderPamflet() {
-            const body = document.getElementById("pamfletItemsBody");
-            if (!body) return;
+            const grid = document.getElementById("pamflet-grid");
+            grid.innerHTML = "";
 
-            if (!Array.isArray(barangList) || barangList.length === 0) {
-                body.className = "p-5 pamflet-dot-bg";
-                body.innerHTML = `<div class="bg-white/95 rounded-xl text-center py-8 text-xs text-slate-400 border border-slate-200">Tambahkan barang untuk menampilkan daftar harga di pamflet.</div>`;
-                return;
-            }
+            daftarHarga.forEach(item => {
+                const card = document.createElement("div");
+                card.className = "border border-slate-200 rounded-2xl overflow-hidden bg-slate-50/40";
 
-            body.className = "p-5 grid grid-cols-2 gap-3.5 items-start pamflet-dot-bg";
+                const subBlocksHtml = item.subVarian.map(sv => {
+                    const rowsHtml = sv.tiers.map(t => `
+                        <tr class="border-t border-slate-100">
+                            <td class="py-1.5 px-3 text-slate-600">${formatRentangQty(t)}</td>
+                            <td class="py-1.5 px-3 text-right font-bold text-slate-800">Rp ${Number(t.harga || 0).toLocaleString("id-ID")}</td>
+                        </tr>
+                    `).join("");
 
-            const buildCardHtml = (item, i) => {
-                const theme = CARD_THEMES[i % CARD_THEMES.length];
-                const satuan = item.satuan || "pcs";
-                const tiers = Array.isArray(item.tiers) && item.tiers.length > 0
-                    ? item.tiers
-                    : [{ minQty: 1, maxQty: "", harga: Number(item.harga || 0) }];
-
-                const tiersRows = tiers.map(t => {
-                    const hasMax = t.maxQty !== "" && t.maxQty !== null && t.maxQty !== undefined;
-                    const rentang = hasMax
-                        ? `${t.minQty || 1} - ${t.maxQty} ${satuan}`
-                        : `${t.minQty || 1}+ ${satuan}`;
                     return `
-                        <div class="flex justify-between items-center text-xs py-1 border-b border-dashed ${theme.divider} last:border-b-0 gap-2">
-                            <span class="text-slate-600 font-medium">${rentang}</span>
-                            <span class="font-extrabold ${theme.price} shrink-0">Rp ${Number(t.harga || 0).toLocaleString("id-ID")}</span>
-                        </div>`;
+                        <div class="bg-white border border-slate-200 rounded-xl overflow-hidden">
+                            <div class="bg-slate-100 px-3 py-1.5 text-xs font-extrabold text-emerald-700 border-b border-slate-200">
+                                ${sv.label}
+                            </div>
+                            <table class="w-full text-xs">
+                                <thead>
+                                    <tr class="text-[10px] uppercase text-slate-400 bg-slate-50/60">
+                                        <th class="py-1 px-3 text-left">Qty</th>
+                                        <th class="py-1 px-3 text-right">Harga</th>
+                                    </tr>
+                                </thead>
+                                <tbody>${rowsHtml}</tbody>
+                            </table>
+                        </div>
+                    `;
                 }).join("");
 
-                return `
-                    <div class="bg-white rounded-xl overflow-hidden border ${theme.border} shadow-sm">
-                        <div class="h-1.5 w-full ${theme.topBar}"></div>
-                        <div class="p-3.5">
-                            <div class="flex items-center gap-2 mb-1">
-                                <span class="w-5 h-5 rounded-full ${theme.badge} text-[10px] font-black flex items-center justify-center shrink-0 shadow-xs">${i + 1}</span>
-                                <h4 class="font-extrabold text-sm text-slate-800 leading-tight">${item.nama}</h4>
-                            </div>
-                            ${item.catatan ? `<p class="text-[11px] text-slate-400 mb-2 pl-7 leading-snug">${item.catatan}</p>` : `<div class="mb-2"></div>`}
-                            <div class="${theme.box} rounded-lg px-2.5 py-1.5 border">
-                                ${tiersRows}
-                            </div>
-                        </div>
-                    </div>`;
-            };
+                card.innerHTML = `
+                    <div class="bg-slate-900 text-white px-4 py-2.5 flex items-center justify-between">
+                        <h3 class="font-black text-sm tracking-wide uppercase">${item.nama}</h3>
+                        <span class="text-[10px] uppercase bg-emerald-500/20 text-emerald-300 px-2 py-0.5 rounded-full font-bold">
+                            ${item.subVarian.length} Ukuran
+                        </span>
+                    </div>
+                    <div class="p-3 space-y-3">
+                        ${subBlocksHtml}
+                    </div>
+                `;
 
-            const leftCards = [];
-            const rightCards = [];
-
-            barangList.forEach((item, idx) => {
-                const html = buildCardHtml(item, idx);
-                if (idx % 2 === 0) leftCards.push(html);
-                else rightCards.push(html);
+                grid.appendChild(card);
             });
-
-            body.innerHTML = `
-                <div class="space-y-3.5">${leftCards.join("")}</div>
-                <div class="space-y-3.5">${rightCards.join("")}</div>
-            `;
         }
 
-        function addTierField(tier = { minQty: "", maxQty: "", harga: "" }) {
-            const container = document.getElementById("tiersContainer");
-            const row = document.createElement("div");
-            row.className = "tier-item grid grid-cols-3 gap-2 items-center";
-            const hargaFmt = tier.harga !== "" && tier.harga !== undefined ? Number(tier.harga).toLocaleString("id-ID") : "";
-            const maxVal = (tier.maxQty === "" || tier.maxQty === null || tier.maxQty === undefined) ? "" : tier.maxQty;
-
-            row.innerHTML = `
-                <input type="number" min="0" step="any" placeholder="Dari Qty" value="${tier.minQty}" class="t-min p-2 border rounded-xl text-xs bg-white outline-none">
-                <input type="number" min="0" step="any" placeholder="Sampai Qty" value="${maxVal}" class="t-max p-2 border rounded-xl text-xs bg-white outline-none">
-                <div class="flex gap-1">
-                    <input type="text" placeholder="Harga (Rp)" value="${hargaFmt}" oninput="formatRupiahInput(this)" class="t-harga p-2 border rounded-xl text-xs bg-white outline-none w-full font-semibold">
-                    <button type="button" onclick="removeTierField(this)" class="text-rose-500 hover:bg-rose-50 px-2 rounded-lg text-xs"><i class="fas fa-times"></i></button>
-                </div>`;
-            container.appendChild(row);
+        async function downloadPamflet(format) {
+            const area = document.getElementById("pamflet-area");
+            const canvas = await html2canvas(area, { scale: 2, useCORS: true, backgroundColor: "#ffffff" });
+            const mime = format === "jpeg" ? "image/jpeg" : "image/png";
+            const ext = format === "jpeg" ? "jpg" : "png";
+            const link = document.createElement("a");
+            link.download = `pamflet-harga-asheeqa.${ext}`;
+            link.href = canvas.toDataURL(mime, 0.95);
+            link.click();
         }
 
-        function removeTierField(btn) {
-            const container = document.getElementById("tiersContainer");
-            if (container.querySelectorAll(".tier-item").length <= 1) return alert("Minimal harus ada 1 baris harga.");
-            btn.closest(".tier-item").remove();
-        }
-
-        function openModal(index = -1) {
-            document.getElementById("editIndex").value = index;
-            const tiersContainer = document.getElementById("tiersContainer");
-            tiersContainer.innerHTML = "";
-
-            if (index >= 0 && barangList[index]) {
-                const b = barangList[index];
-                document.getElementById("modalTitle").innerText = "Edit Barang";
-                document.getElementById("inpNama").value = b.nama || "";
-                document.getElementById("inpSatuan").value = b.satuan || "pcs";
-                document.getElementById("inpTipe").value = b.tipe || "normal";
-                document.getElementById("inpCatatan").value = b.catatan || "";
-                (b.tiers || [{ minQty: 1, maxQty: "", harga: 0 }]).forEach(t => addTierField(t));
-            } else {
-                document.getElementById("modalTitle").innerText = "Tambah Barang";
-                document.getElementById("inpNama").value = "";
-                document.getElementById("inpSatuan").value = "pcs";
-                document.getElementById("inpTipe").value = "normal";
-                document.getElementById("inpCatatan").value = "";
-                addTierField({ minQty: 1, maxQty: 5, harga: 35000 });
-                addTierField({ minQty: 6, maxQty: 10, harga: 25000 });
-            }
-
-            document.getElementById("modalBarang").classList.remove("hidden");
-        }
-
-        function closeModal() {
-            document.getElementById("modalBarang").classList.add("hidden");
-        }
-
-        async function saveBarang(e) {
-            e.preventDefault();
-            const idx = Number(document.getElementById("editIndex").value);
-            const tiers = [];
-            document.querySelectorAll("#tiersContainer .tier-item").forEach(row => {
-                const minRaw = row.querySelector(".t-min").value.trim();
-                const maxRaw = row.querySelector(".t-max").value.trim();
-                const harga = parseRupiah(row.querySelector(".t-harga").value);
-                if (minRaw !== "" || maxRaw !== "" || harga > 0) {
-                    tiers.push({
-                        minQty: minRaw === "" ? 1 : Number(minRaw),
-                        maxQty: maxRaw === "" ? "" : Number(maxRaw),
-                        harga
-                    });
-                }
-            });
-
-            const finalTiers = tiers.length > 0 ? tiers : [{ minQty: 1, maxQty: "", harga: 0 }];
-            const item = {
-                nama: document.getElementById("inpNama").value.trim(),
-                satuan: document.getElementById("inpSatuan").value.trim() || "pcs",
-                tipe: document.getElementById("inpTipe").value || "normal",
-                catatan: document.getElementById("inpCatatan").value.trim(),
-                harga: Number(finalTiers[0].harga || 0),
-                tiers: finalTiers
-            };
-
-            if (idx >= 0) barangList[idx] = item;
-            else barangList.push(item);
-
-            renderAll();
-            closeModal();
-            await pushToCloud();
-        }
-
-        async function deleteBarang(index) {
-            if (!confirm(`Hapus "${barangList[index].nama}" dari daftar harga?`)) return;
-            barangList.splice(index, 1);
-            renderAll();
-            await pushToCloud();
-        }
-
-        async function downloadPamflet(format = "png") {
-            const el = document.getElementById("pamfletCanvas");
-            if (typeof html2canvas !== "function") {
-                return alert("Library gambar belum termuat. Pastikan ada koneksi internet saat mengunduh PNG/JPG.");
-            }
-            const canvas = await html2canvas(el, { scale: 2, useCORS: true, backgroundColor: "#ffffff" });
-            const mime = format === "jpg" ? "image/jpeg" : "image/png";
-            const dataUrl = canvas.toDataURL(mime, 0.95);
-            const a = document.createElement("a");
-            a.href = dataUrl;
-            a.download = `pamflet-daftar-harga.${format === "jpg" ? "jpg" : "png"}`;
-            a.click();
-        }
-
-        window.onload = async function() {
-            document.getElementById("pamfletLogo").src = LOGO_URL;
-            loadLocalCache();
-            renderAll();
-            await syncFromCloud();
+        window.onload = function() {
+            loadAwal();
+            muatDariCloud();
         };
     </script>
 </body>
