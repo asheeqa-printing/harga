@@ -8,11 +8,36 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
-        body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
-        .pamflet-card { break-inside: avoid; page-break-inside: avoid; }
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background: radial-gradient(circle at top left, #ecfdf5 0%, #f1f5f9 45%, #e2e8f0 100%);
+        }
+
+        .pamflet-surface {
+            background-color: #ffffff;
+            background-image: radial-gradient(rgba(15, 23, 42, 0.055) 1px, transparent 1px);
+            background-size: 16px 16px;
+        }
+
+        .pamflet-card {
+            break-inside: avoid;
+            page-break-inside: avoid;
+        }
+
+        .crop-mark {
+            position: absolute;
+            width: 12px;
+            height: 12px;
+            border-color: rgba(15, 23, 42, 0.28);
+            pointer-events: none;
+        }
+        .crop-tl { top: 10px; left: 10px; border-top: 2px solid; border-left: 2px solid; }
+        .crop-tr { top: 10px; right: 10px; border-top: 2px solid; border-right: 2px solid; }
+        .crop-bl { bottom: 10px; left: 10px; border-bottom: 2px solid; border-left: 2px solid; }
+        .crop-br { bottom: 10px; right: 10px; border-bottom: 2px solid; border-right: 2px solid; }
     </style>
 </head>
-<body class="bg-slate-100 text-slate-800 min-h-screen p-4 md:p-8">
+<body class="text-slate-800 min-h-screen p-4 md:p-8">
 
     <script>
         const HARGA_API_URL = "https://script.google.com/macros/s/AKfycbz1IMWmOwhsjpVaQCZu5caC-TId_Xi2ySdLuskxiG_rS4yoG02ak3TdrYril4YpcYKe/exec";
@@ -22,12 +47,22 @@
 
     <div class="max-w-7xl mx-auto space-y-6">
         <!-- Top Bar -->
-        <div class="bg-white p-5 md:p-6 rounded-3xl shadow-sm border border-slate-200 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+        <div class="bg-white/95 backdrop-blur p-5 md:p-6 rounded-3xl shadow-sm border border-slate-200/80 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
             <div class="flex items-center gap-4">
-                <img id="header-logo" src="" alt="Logo" class="w-14 h-14 object-contain rounded-2xl border border-slate-200 p-1.5 bg-white shadow-xs">
+                <div class="relative">
+                    <img id="header-logo" src="" alt="Logo" class="w-14 h-14 object-contain rounded-2xl border border-amber-300/70 p-1.5 bg-white shadow-xs">
+                    <span class="hidden sm:flex items-center gap-1 bg-slate-900 text-amber-300 text-[9px] font-black px-1.5 py-0.5 rounded-md border border-amber-400/40 tracking-wider uppercase justify-center -mt-2 relative z-10">
+                        <i class="fas fa-print text-[8px]"></i> STUDIO
+                    </span>
+                </div>
                 <div>
-                    <h1 class="text-2xl font-black text-slate-900 tracking-tight">Daftar Harga & Pamflet</h1>
-                    <p class="text-xs text-slate-500 font-medium mt-0.5">Atur kategori & pembagian ukuran dalam satu tabel besar tanpa saling menarik tinggi kolom</p>
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <h1 class="text-2xl font-black text-slate-900 tracking-tight">Daftar Harga & Pamflet</h1>
+                        <span class="text-[10px] font-extrabold uppercase tracking-wider bg-amber-100 text-amber-800 border border-amber-300 px-2.5 py-0.5 rounded-full">
+                            Elegant Print Edition
+                        </span>
+                    </div>
+                    <p class="text-xs text-slate-500 font-medium mt-0.5">Pembagian ukuran / varian dalam satu kartu kategori dengan tinggi kolom mandiri</p>
                 </div>
             </div>
             <div class="flex flex-wrap gap-2">
@@ -37,7 +72,7 @@
                 <button type="button" onclick="downloadPamflet('png')" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2.5 rounded-xl font-bold text-xs flex items-center gap-2 transition shadow-sm cursor-pointer">
                     <i class="fas fa-download"></i> Download PNG
                 </button>
-                <button type="button" onclick="downloadPamflet('jpeg')" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2.5 rounded-xl font-bold text-xs flex items-center gap-2 transition shadow-sm cursor-pointer">
+                <button type="button" onclick="downloadPamflet('jpeg')" class="bg-slate-900 hover:bg-slate-800 text-amber-300 border border-amber-400/30 px-4 py-2.5 rounded-xl font-bold text-xs flex items-center gap-2 transition shadow-sm cursor-pointer">
                     <i class="fas fa-image"></i> Download JPG
                 </button>
             </div>
@@ -45,9 +80,12 @@
 
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
             <!-- Panel Form Input -->
-            <div class="lg:col-span-5 bg-white p-6 rounded-3xl shadow-sm border border-slate-200 space-y-5">
+            <div class="lg:col-span-5 bg-white p-6 rounded-3xl shadow-sm border border-slate-200/90 space-y-5">
                 <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-                    <h2 id="form-title" class="text-lg font-bold text-slate-800">Tambah Kategori & Ukuran</h2>
+                    <h2 id="form-title" class="text-lg font-bold text-slate-800 flex items-center gap-2">
+                        <i class="fas fa-sliders-h text-emerald-600 text-sm"></i>
+                        <span>Tambah Kategori & Ukuran</span>
+                    </h2>
                     <button type="button" id="btn-cancel-edit" onclick="resetForm()" class="hidden text-xs font-bold text-rose-600 hover:underline cursor-pointer">Batal Edit</button>
                 </div>
 
@@ -78,50 +116,87 @@
                         <div id="subvarian-container" class="space-y-4"></div>
                     </div>
 
-                    <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3.5 rounded-2xl shadow-md transition text-sm cursor-pointer">
+                    <button type="submit" class="w-full bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-bold py-3.5 rounded-2xl shadow-md transition text-sm cursor-pointer">
                         <i class="fas fa-save mr-1"></i> Simpan ke Daftar Harga
                     </button>
                 </form>
 
                 <!-- Daftar Kategori Tersimpan -->
                 <div class="pt-4 border-t border-slate-100 space-y-3">
-                    <h3 class="text-xs font-black uppercase tracking-wider text-slate-400">Kategori Tersimpan</h3>
+                    <h3 class="text-xs font-black uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
+                        <i class="fas fa-layer-group text-amber-500"></i> Kategori Tersimpan
+                    </h3>
                     <div id="list-kategori-admin" class="space-y-2 max-h-80 overflow-y-auto pr-1"></div>
                 </div>
             </div>
 
             <!-- Panel Preview Pamflet -->
             <div class="lg:col-span-7">
-                <div id="pamflet-area" class="bg-gradient-to-b from-slate-50 to-white p-6 md:p-8 rounded-3xl shadow-md border border-slate-200 space-y-6">
-                    <!-- Header Pamflet -->
-                    <div class="bg-slate-900 text-white p-5 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-sm">
-                        <div class="flex items-center gap-3.5">
-                            <img id="pamflet-logo" src="" alt="Logo" class="w-12 h-12 object-contain bg-white rounded-xl p-1 shrink-0">
-                            <div>
-                                <h2 class="text-xl font-black tracking-wide leading-tight">ASHEEQA PRINTING</h2>
-                                <p class="text-xs font-semibold text-emerald-400">Price List & Spesifikasi Ukuran</p>
+                <div id="pamflet-area" class="pamflet-surface relative p-6 md:p-8 rounded-3xl shadow-lg border-2 border-slate-900/10 space-y-6 overflow-hidden">
+                    <!-- Ornamen Crop Marks Sudut Pamflet -->
+                    <span class="crop-mark crop-tl"></span>
+                    <span class="crop-mark crop-tr"></span>
+                    <span class="crop-mark crop-bl"></span>
+                    <span class="crop-mark crop-br"></span>
+
+                    <!-- Header Pamflet Elegan + Ornamen CMYK -->
+                    <div class="relative bg-gradient-to-br from-slate-950 via-slate-900 to-emerald-950 text-white p-5 md:p-6 rounded-2xl shadow-md border border-amber-400/30 overflow-hidden">
+                        <div class="absolute -right-6 -top-6 w-28 h-28 rounded-full bg-emerald-500/15 blur-xl pointer-events-none"></div>
+                        <div class="absolute right-20 -bottom-8 w-28 h-28 rounded-full bg-amber-400/15 blur-xl pointer-events-none"></div>
+
+                        <div class="relative flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                            <div class="flex items-center gap-3.5">
+                                <div class="w-14 h-14 bg-white rounded-2xl p-1.5 shadow-sm border-2 border-amber-400/70 shrink-0 flex items-center justify-center">
+                                    <img id="pamflet-logo" src="" alt="Logo" class="w-full h-full object-contain">
+                                </div>
+                                <div>
+                                    <div class="flex items-center gap-2">
+                                        <h2 class="text-xl md:text-2xl font-black tracking-wide leading-tight text-white">ASHEEQA PRINTING</h2>
+                                    </div>
+                                    <p class="text-xs font-semibold text-amber-300 flex items-center gap-1.5 mt-0.5">
+                                        <i class="fas fa-sparkles text-[11px]"></i>
+                                        <span>Katalog Harga & Spesifikasi Ukuran</span>
+                                    </p>
+                                </div>
+                            </div>
+
+                            <div class="flex sm:flex-col items-center sm:items-end justify-between gap-2">
+                                <!-- Ornamen Swatch Warna Cetak -->
+                                <div class="flex items-center gap-1.5 bg-white/10 px-2.5 py-1 rounded-full border border-white/15" title="Print Color Accents">
+                                    <span class="w-2.5 h-2.5 rounded-full bg-cyan-400 inline-block"></span>
+                                    <span class="w-2.5 h-2.5 rounded-full bg-rose-400 inline-block"></span>
+                                    <span class="w-2.5 h-2.5 rounded-full bg-amber-400 inline-block"></span>
+                                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 inline-block"></span>
+                                </div>
+                                <span class="inline-flex items-center gap-1.5 text-[11px] font-bold bg-emerald-500/20 text-emerald-200 border border-emerald-400/40 px-3 py-1 rounded-full">
+                                    <i class="fas fa-map-marker-alt text-amber-300 text-[10px]"></i>
+                                    <span>Jl. Borong Raya 2</span>
+                                </span>
                             </div>
                         </div>
-                        <div class="sm:text-right">
-                            <span class="inline-block text-[11px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 px-3 py-1 rounded-full">
-                                Jl. Borong Raya 2
-                            </span>
-                        </div>
+
+                        <!-- Garis Aksen Emas-Emerald -->
+                        <div class="mt-4 h-1 w-full rounded-full bg-gradient-to-r from-amber-400 via-emerald-400 to-teal-300 opacity-85"></div>
                     </div>
 
-                    <!-- 2 Kolom Independen (Tinggi tiap kartu mengikuti isinya sendiri) -->
+                    <!-- 2 Kolom Independen -->
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-start">
                         <div id="pamflet-col-left" class="space-y-4"></div>
                         <div id="pamflet-col-right" class="space-y-4"></div>
                     </div>
 
-                    <!-- Footer Pamflet -->
-                    <div class="bg-slate-900 text-slate-200 px-5 py-3.5 rounded-2xl flex flex-col sm:flex-row justify-between items-center text-xs gap-2">
+                    <!-- Footer Pamflet Elegan -->
+                    <div class="bg-gradient-to-r from-slate-900 via-slate-900 to-slate-800 text-slate-200 px-5 py-3.5 rounded-2xl flex flex-col sm:flex-row justify-between items-center text-xs gap-2 border border-amber-400/25 shadow-sm">
                         <span class="flex items-center gap-2 font-semibold">
-                            <i class="fab fa-whatsapp text-emerald-400 text-base"></i>
-                            <span>Order & Konsultasi: <strong class="text-white">089699910769</strong></span>
+                            <span class="w-6 h-6 rounded-lg bg-emerald-500/20 border border-emerald-400/40 flex items-center justify-center text-emerald-300">
+                                <i class="fab fa-whatsapp text-sm"></i>
+                            </span>
+                            <span>Order & Konsultasi: <strong class="text-amber-300">089699910769</strong></span>
                         </span>
-                        <span class="text-[11px] text-slate-400">Harga dapat berubah sewaktu-waktu</span>
+                        <span class="text-[11px] text-slate-300 flex items-center gap-1.5">
+                            <i class="fas fa-cut text-amber-400 text-[10px]"></i>
+                            <span>Harga dapat berubah sewaktu-waktu</span>
+                        </span>
                     </div>
                 </div>
             </div>
@@ -349,7 +424,7 @@
             document.getElementById("edit-index").value = index;
             document.getElementById("input-nama").value = item.nama;
             document.getElementById("input-tipe").value = item.tipe;
-            document.getElementById("form-title").innerText = "Edit Kategori & Ukuran";
+            document.getElementById("form-title").querySelector("span").innerText = "Edit Kategori & Ukuran";
             document.getElementById("btn-cancel-edit").classList.remove("hidden");
 
             const container = document.getElementById("subvarian-container");
@@ -368,7 +443,8 @@
         function resetForm() {
             document.getElementById("harga-form").reset();
             document.getElementById("edit-index").value = "-1";
-            document.getElementById("form-title").innerText = "Tambah Kategori & Ukuran";
+            const titleSpan = document.getElementById("form-title").querySelector("span");
+            if (titleSpan) titleSpan.innerText = "Tambah Kategori & Ukuran";
             document.getElementById("btn-cancel-edit").classList.add("hidden");
 
             const container = document.getElementById("subvarian-container");
@@ -430,27 +506,44 @@
             });
         }
 
-        function buatKartuPamflet(item) {
+        function buatKartuPamflet(item, accentIdx = 0) {
             const card = document.createElement("div");
-            card.className = "pamflet-card bg-white border border-slate-200/90 rounded-2xl overflow-hidden shadow-xs";
+            card.className = "pamflet-card bg-white border border-slate-200/90 rounded-2xl overflow-hidden shadow-sm";
 
-            const subBlocksHtml = item.subVarian.map(sv => {
+            const headerGradients = [
+                "from-slate-900 via-slate-800 to-emerald-900",
+                "from-slate-900 via-slate-800 to-teal-900"
+            ];
+            const headerClass = headerGradients[accentIdx % headerGradients.length];
+
+            const subBlocksHtml = item.subVarian.map((sv, svIdx) => {
+                const subStyles = [
+                    "bg-gradient-to-r from-emerald-50 to-teal-50 text-emerald-900 border-emerald-200/80",
+                    "bg-gradient-to-r from-amber-50 to-orange-50 text-amber-900 border-amber-200/80"
+                ];
+                const subBarClass = subStyles[svIdx % subStyles.length];
+
                 const rowsHtml = sv.tiers.map((t, rowIdx) => `
-                    <tr class="${rowIdx % 2 === 1 ? 'bg-slate-50/70' : 'bg-white'} border-t border-slate-100">
+                    <tr class="${rowIdx % 2 === 1 ? 'bg-slate-50/80' : 'bg-white'} border-t border-slate-100">
                         <td class="py-1.5 px-3 text-slate-600 font-medium">${formatRentangQty(t)}</td>
                         <td class="py-1.5 px-3 text-right font-extrabold text-slate-900">Rp ${Number(t.harga || 0).toLocaleString("id-ID")}</td>
                     </tr>
                 `).join("");
 
                 return `
-                    <div class="border border-emerald-200/80 rounded-xl overflow-hidden">
-                        <div class="bg-emerald-50 px-3 py-1.5 text-xs font-extrabold text-emerald-800 border-b border-emerald-200/70 flex items-center justify-between">
-                            <span>${sv.label}</span>
-                            <span class="text-[10px] font-bold text-emerald-600">${sv.tiers.length} tier</span>
+                    <div class="border border-slate-200/90 rounded-xl overflow-hidden">
+                        <div class="${subBarClass} px-3 py-1.5 text-xs font-extrabold border-b flex items-center justify-between gap-2">
+                            <span class="flex items-center gap-1.5 truncate">
+                                <i class="fas fa-ruler-combined text-[10px] opacity-75"></i>
+                                <span class="truncate">${sv.label}</span>
+                            </span>
+                            <span class="text-[10px] font-bold bg-white/80 px-2 py-0.5 rounded-full border border-black/5 shrink-0">
+                                ${sv.tiers.length} tier
+                            </span>
                         </div>
                         <table class="w-full text-xs">
                             <thead>
-                                <tr class="text-[10px] uppercase tracking-wider text-slate-400 bg-slate-50">
+                                <tr class="text-[10px] uppercase tracking-wider text-slate-400 bg-slate-50/70">
                                     <th class="py-1 px-3 text-left">Qty</th>
                                     <th class="py-1 px-3 text-right">Harga</th>
                                 </tr>
@@ -462,9 +555,12 @@
             }).join("");
 
             card.innerHTML = `
-                <div class="bg-gradient-to-r from-slate-900 to-slate-800 text-white px-4 py-2.5 flex items-center justify-between">
-                    <h3 class="font-black text-sm tracking-wide uppercase">${item.nama}</h3>
-                    <span class="text-[10px] uppercase bg-emerald-400/20 text-emerald-300 border border-emerald-400/30 px-2.5 py-0.5 rounded-full font-bold">
+                <div class="bg-gradient-to-r ${headerClass} text-white px-4 py-2.5 flex items-center justify-between gap-2 border-b-2 border-amber-400/70">
+                    <h3 class="font-black text-sm tracking-wide uppercase flex items-center gap-2 truncate">
+                        <i class="fas fa-tag text-amber-300 text-xs shrink-0"></i>
+                        <span class="truncate">${item.nama}</span>
+                    </h3>
+                    <span class="text-[10px] uppercase bg-amber-400/20 text-amber-200 border border-amber-300/35 px-2.5 py-0.5 rounded-full font-bold shrink-0">
                         ${item.subVarian.length} Ukuran
                     </span>
                 </div>
@@ -483,7 +579,7 @@
             colRight.innerHTML = "";
 
             daftarHarga.forEach((item, idx) => {
-                const card = buatKartuPamflet(item);
+                const card = buatKartuPamflet(item, idx);
                 if (idx % 2 === 0) {
                     colLeft.appendChild(card);
                 } else {
