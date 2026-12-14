@@ -276,7 +276,10 @@
                         <p class="text-xs text-stone-500">Centang 1 atau beberapa item pada daftar di sebelah kiri agar pelanggan fokus pada item yang ingin dipesan.</p>
                     </div>
 
-                    <!-- 2 Kolom Independen -->
+                    <!-- Mode 1 Item: Satu Kolom Penuh -->
+                    <div id="pamflet-single-wrap" class="hidden"></div>
+
+                    <!-- Mode 2+ Item: Distribusi Tinggi Kolom Seimbang -->
                     <div id="pamflet-cards-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4 items-start">
                         <div id="pamflet-col-left" class="space-y-4"></div>
                         <div id="pamflet-col-right" class="space-y-4"></div>
@@ -888,7 +891,16 @@
             });
         }
 
-        function buatKartuPamflet(item, accentIdx = 0) {
+        function estimasiBobotTinggi(item) {
+            let skor = 4.5;
+            item.subVarian.forEach(sv => {
+                skor += 2.6 + (sv.tiers.length * 1.15);
+            });
+            if (item.catatan) skor += 1.2;
+            return skor;
+        }
+
+        function buatKartuPamflet(item, accentIdx = 0, isSingleFullWidth = false) {
             const theme = CARD_THEMES[accentIdx % CARD_THEMES.length];
             const card = document.createElement("div");
             card.className = `pamflet-card bg-white border-2 ${theme.cardBorder} rounded-2xl overflow-hidden`;
@@ -898,11 +910,11 @@
                     const isLastTier = sv.tiers.length > 1 && rowIdx === sv.tiers.length - 1;
                     return `
                         <tr class="${rowIdx % 2 === 1 ? 'bg-amber-50/45' : 'bg-white/95'} border-t border-stone-200/70">
-                            <td class="py-1.5 px-2.5">
+                            <td class="py-1.5 px-3">
                                 <span class="inline-block text-[11px] font-bold px-2.5 py-0.5 rounded-full border ${theme.qtyPill}">${formatRentangQty(t)}</span>
                                 ${isLastTier ? '<span class="ml-1 inline-block text-[9px] font-extrabold uppercase tracking-wide bg-rose-600 text-white px-1.5 py-0.5 rounded-md">Hemat</span>' : ''}
                             </td>
-                            <td class="py-1.5 px-2.5 text-right">
+                            <td class="py-1.5 px-3 text-right">
                                 <span class="inline-block text-xs px-2.5 py-0.5 rounded-lg border ${theme.priceBadge}">
                                     Rp ${Number(t.harga || 0).toLocaleString("id-ID")}
                                 </span>
@@ -913,15 +925,15 @@
 
                 return `
                     <div class="border ${theme.subBorder} rounded-xl overflow-hidden bg-white/95">
-                        <div class="${theme.subBar} px-3 py-1.5 text-xs font-extrabold flex items-center justify-between gap-2">
+                        <div class="${theme.subBar} px-3.5 py-2 text-xs font-extrabold flex items-center justify-between gap-2">
                             <span class="truncate">${sv.label}</span>
                             <span class="text-[10px] font-black bg-black/20 px-2 py-0.5 rounded-full shrink-0">${sv.tiers.length} tier</span>
                         </div>
                         <table class="w-full text-xs">
                             <thead>
                                 <tr class="text-[10px] uppercase tracking-wider text-stone-600 bg-stone-100/90 border-b border-stone-200/80">
-                                    <th class="py-1 px-2.5 text-left">Qty</th>
-                                    <th class="py-1 px-2.5 text-right">Harga</th>
+                                    <th class="py-1 px-3 text-left">Qty</th>
+                                    <th class="py-1 px-3 text-right">Harga</th>
                                 </tr>
                             </thead>
                             <tbody>${rowsHtml}</tbody>
@@ -931,18 +943,22 @@
             }).join("");
 
             const catatanHtml = item.catatan
-                ? `<div class="text-[11px] font-semibold text-stone-700 bg-white/85 border border-stone-200/80 rounded-lg px-2.5 py-1.5">${item.catatan}</div>`
+                ? `<div class="text-[11px] font-semibold text-stone-700 bg-white/85 border border-stone-200/80 rounded-lg px-3 py-1.5">${item.catatan}</div>`
                 : "";
+
+            const subGridClass = isSingleFullWidth && item.subVarian.length >= 2
+                ? "grid grid-cols-1 sm:grid-cols-2 gap-3 items-start"
+                : "space-y-2.5";
 
             card.innerHTML = `
                 <div class="bg-gradient-to-r ${theme.header} text-white px-4 py-2.5 flex items-center justify-between gap-2 ${theme.headerAccent}">
-                    <h3 class="font-black text-sm tracking-wide uppercase truncate">${item.nama}</h3>
+                    <h3 class="font-black ${isSingleFullWidth ? 'text-base' : 'text-sm'} tracking-wide uppercase truncate">${item.nama}</h3>
                     <span class="text-[10px] uppercase border px-2.5 py-0.5 rounded-full font-bold shrink-0 ${theme.badge}">
                         ${item.subVarian.length} Ukuran
                     </span>
                 </div>
-                <div class="${theme.bodyClass} p-3 space-y-2.5">
-                    ${subBlocksHtml}
+                <div class="${theme.bodyClass} p-3.5 space-y-2.5">
+                    <div class="${subGridClass}">${subBlocksHtml}</div>
                     ${catatanHtml}
                 </div>
             `;
@@ -951,11 +967,13 @@
         }
 
         function renderPamflet() {
+            const singleWrap = document.getElementById("pamflet-single-wrap");
             const colLeft = document.getElementById("pamflet-col-left");
             const colRight = document.getElementById("pamflet-col-right");
             const emptyEl = document.getElementById("pamflet-empty-state");
             const gridEl = document.getElementById("pamflet-cards-grid");
 
+            singleWrap.innerHTML = "";
             colLeft.innerHTML = "";
             colRight.innerHTML = "";
 
@@ -963,19 +981,39 @@
 
             if (itemTerpilih.length === 0) {
                 emptyEl.classList.remove("hidden");
+                singleWrap.classList.add("hidden");
                 gridEl.classList.add("hidden");
                 return;
             }
 
             emptyEl.classList.add("hidden");
+
+            if (itemTerpilih.length === 1) {
+                singleWrap.classList.remove("hidden");
+                gridEl.classList.add("hidden");
+                singleWrap.appendChild(buatKartuPamflet(itemTerpilih[0], 0, true));
+                return;
+            }
+
+            singleWrap.classList.add("hidden");
             gridEl.classList.remove("hidden");
 
-            itemTerpilih.forEach((item, idx) => {
-                const card = buatKartuPamflet(item, idx);
-                if (idx % 2 === 0) {
+            // Urutkan item dari bobot tinggi terbesar ke terkecil agar penempatan ke kolom lebih pendek paling seimbang
+            const indexedWithWeight = itemTerpilih
+                .map((item, origIdx) => ({ item, origIdx, weight: estimasiBobotTinggi(item) }))
+                .sort((a, b) => b.weight - a.weight);
+
+            let tinggiKiri = 0;
+            let tinggiKanan = 0;
+
+            indexedWithWeight.forEach(({ item, origIdx, weight }) => {
+                const card = buatKartuPamflet(item, origIdx, false);
+                if (tinggiKiri <= tinggiKanan) {
                     colLeft.appendChild(card);
+                    tinggiKiri += weight;
                 } else {
                     colRight.appendChild(card);
+                    tinggiKanan += weight;
                 }
             });
         }
