@@ -13,7 +13,6 @@
             background: radial-gradient(circle at top left, #fef3c7 0%, #fdf8ee 48%, #f3ead8 100%);
         }
 
-        /* Area pamflet warna cream hangat dengan efek smoke color & motif titik halus */
         .cream-pamflet-box {
             background-color: #fdf7ea;
             background-image:
@@ -26,7 +25,6 @@
             border: 2px solid #d6c3a5;
         }
 
-        /* Efek smoke lembut pada isi masing-masing kartu */
         .smoke-sage {
             background-color: #f3fbf7;
             background-image:
@@ -76,6 +74,7 @@
         const LOGO_URL = "https://lh3.googleusercontent.com/d/1F055wulsiC-LDjW_NMZ4yXsMSCDj53TW";
         const HARGA_CACHE_KEY = "asheeqa_pamflet_shared_harga_v1";
         const PAMFLET_META_KEY = "asheeqa_pamflet_meta_v2";
+        const PAMFLET_SELECTED_KEY = "asheeqa_pamflet_selected_v1";
     </script>
 
     <div class="max-w-7xl mx-auto space-y-6">
@@ -86,11 +85,11 @@
                 <div>
                     <div class="flex items-center gap-2 flex-wrap">
                         <h1 class="text-2xl font-black text-stone-900 tracking-tight">Daftar Harga & Pamflet</h1>
-                        <span class="text-[10px] font-extrabold uppercase tracking-wider bg-amber-100 text-amber-900 border border-amber-300 px-2.5 py-0.5 rounded-full">
-                            Cream & Smoke Edition
+                        <span id="badge-jumlah-terpilih" class="text-[10px] font-extrabold uppercase tracking-wider bg-emerald-100 text-emerald-900 border border-emerald-300 px-2.5 py-0.5 rounded-full">
+                            0 Item di Pamflet
                         </span>
                     </div>
-                    <p class="text-xs text-stone-600 font-medium mt-0.5">Edit header & footer, tambah info promosi, pembagian ukuran dalam 1 tabel, dan unduh hasil bersih</p>
+                    <p class="text-xs text-stone-600 font-medium mt-0.5">Pilih item tertentu saja agar pamflet fokus ke barang yang ingin ditawarkan</p>
                 </div>
             </div>
             <div class="flex flex-wrap gap-2">
@@ -107,7 +106,7 @@
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-            <!-- Panel Kiri: Edit Header/Footer + Form Kategori & Ukuran -->
+            <!-- Panel Kiri -->
             <div class="lg:col-span-5 space-y-6">
                 <!-- Panel Edit Header & Footer Pamflet -->
                 <div class="bg-[#fffdf9] p-6 rounded-3xl shadow-sm border border-amber-900/15 space-y-4">
@@ -137,7 +136,6 @@
                         <input type="text" id="meta-subjudul" oninput="updateMetaFromInputs()" class="w-full p-2.5 bg-white border border-amber-900/20 rounded-xl text-xs font-semibold outline-none focus:ring-2 focus:ring-amber-500">
                     </div>
 
-                    <!-- Data Tambahan di Header (Opsional) -->
                     <div class="space-y-2 pt-1">
                         <div class="flex items-center justify-between">
                             <label class="text-[11px] font-bold text-stone-600">Info / Badge Tambahan di Header</label>
@@ -159,7 +157,6 @@
                         </div>
                     </div>
 
-                    <!-- Data Tambahan di Footer (Opsional) -->
                     <div class="space-y-2 pt-1">
                         <div class="flex items-center justify-between">
                             <label class="text-[11px] font-bold text-stone-600">Info / Kontak Tambahan di Footer</label>
@@ -218,11 +215,22 @@
                         </button>
                     </form>
 
-                    <!-- Daftar Kategori Tersimpan -->
+                    <!-- Daftar Kategori Tersimpan + Centang Tampil di Pamflet -->
                     <div class="pt-4 border-t border-amber-900/10 space-y-3">
-                        <h3 class="text-xs font-black uppercase tracking-wider text-stone-500 flex items-center gap-1.5">
-                            <i class="fas fa-layer-group text-amber-600"></i> Kategori Tersimpan
-                        </h3>
+                        <div class="flex items-center justify-between gap-2 flex-wrap">
+                            <h3 class="text-xs font-black uppercase tracking-wider text-stone-500 flex items-center gap-1.5">
+                                <i class="fas fa-check-square text-emerald-700"></i> Pilih Item yang Tampil di Pamflet
+                            </h3>
+                            <div class="flex items-center gap-2 text-[11px] font-bold">
+                                <button type="button" onclick="pilihSemuaPamflet(true)" class="text-emerald-800 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 px-2.5 py-1 rounded-lg cursor-pointer">
+                                    Pilih Semua
+                                </button>
+                                <button type="button" onclick="pilihSemuaPamflet(false)" class="text-stone-700 bg-stone-100 hover:bg-stone-200 border border-stone-300 px-2.5 py-1 rounded-lg cursor-pointer">
+                                    Kosongkan
+                                </button>
+                            </div>
+                        </div>
+                        <p class="text-[11px] text-stone-500">Centang 1 item atau beberapa item saja sesuai kebutuhan promosi saat ini.</p>
                         <div id="list-kategori-admin" class="space-y-2 max-h-80 overflow-y-auto pr-1"></div>
                     </div>
                 </div>
@@ -257,14 +265,19 @@
                             </div>
                         </div>
 
-                        <!-- Container Info/Badge Tambahan di Header -->
                         <div id="view-header-tags" class="hidden flex flex-wrap gap-2 pt-1"></div>
 
                         <div class="h-1 w-full rounded-full bg-gradient-to-r from-amber-300 via-emerald-400 to-teal-300"></div>
                     </div>
 
+                    <!-- Pesan Bila Belum Ada Item Dipilih -->
+                    <div id="pamflet-empty-state" class="hidden bg-white/85 border border-dashed border-amber-900/25 rounded-2xl p-8 text-center space-y-2">
+                        <p class="text-sm font-bold text-stone-800">Belum ada item yang dipilih untuk ditampilkan di pamflet</p>
+                        <p class="text-xs text-stone-500">Centang 1 atau beberapa item pada daftar di sebelah kiri agar pelanggan fokus pada item yang ingin dipesan.</p>
+                    </div>
+
                     <!-- 2 Kolom Independen -->
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-start">
+                    <div id="pamflet-cards-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4 items-start">
                         <div id="pamflet-col-left" class="space-y-4"></div>
                         <div id="pamflet-col-right" class="space-y-4"></div>
                     </div>
@@ -277,7 +290,6 @@
                             </span>
                             <span id="view-catatan" class="text-[11px] text-stone-300">Harga dapat berubah sewaktu-waktu</span>
                         </div>
-                        <!-- Container Info Tambahan di Footer -->
                         <div id="view-footer-items" class="hidden pt-2 border-t border-white/10 flex flex-wrap justify-between gap-2 text-[11px] text-amber-200/90"></div>
                     </div>
                 </div>
@@ -369,6 +381,67 @@
 
         let daftarHarga = [];
         let pamfletMeta = JSON.parse(JSON.stringify(DEFAULT_META));
+        let selectedPamfletNames = [];
+
+        function simpanSelectedPamflet() {
+            localStorage.setItem(PAMFLET_SELECTED_KEY, JSON.stringify(selectedPamfletNames));
+        }
+
+        function loadSelectedPamflet() {
+            try {
+                const raw = localStorage.getItem(PAMFLET_SELECTED_KEY);
+                if (raw !== null) {
+                    const parsed = JSON.parse(raw);
+                    if (Array.isArray(parsed)) {
+                        selectedPamfletNames = parsed.map(n => String(n).trim()).filter(Boolean);
+                        return;
+                    }
+                }
+            } catch (e) {
+                console.error("Gagal baca pilihan pamflet:", e);
+            }
+            selectedPamfletNames = daftarHarga.length > 0 ? [daftarHarga[0].nama] : [];
+            simpanSelectedPamflet();
+        }
+
+        function isItemSelected(nama) {
+            return selectedPamfletNames.includes(String(nama).trim());
+        }
+
+        function toggleItemPamflet(nama, checked) {
+            const clean = String(nama).trim();
+            if (!clean) return;
+            if (checked) {
+                if (!selectedPamfletNames.includes(clean)) {
+                    selectedPamfletNames.push(clean);
+                }
+            } else {
+                selectedPamfletNames = selectedPamfletNames.filter(n => n !== clean);
+            }
+            simpanSelectedPamflet();
+            renderPamflet();
+            updateSelectedBadge();
+        }
+
+        function pilihSemuaPamflet(selectAll) {
+            if (selectAll) {
+                selectedPamfletNames = daftarHarga.map(i => i.nama);
+            } else {
+                selectedPamfletNames = [];
+            }
+            simpanSelectedPamflet();
+            renderAdminList();
+            renderPamflet();
+            updateSelectedBadge();
+        }
+
+        function updateSelectedBadge() {
+            const aktifCount = daftarHarga.filter(i => isItemSelected(i.nama)).length;
+            const badge = document.getElementById("badge-jumlah-terpilih");
+            if (badge) {
+                badge.innerText = `${aktifCount} Item di Pamflet`;
+            }
+        }
 
         function loadMetaPamflet() {
             try {
@@ -581,6 +654,7 @@
                 simpanCache();
             }
 
+            loadSelectedPamflet();
             resetForm();
             renderSemua();
         }
@@ -663,7 +737,7 @@
         }
 
         function hapusTierRow(btn) {
-            const tierList = btn.closest(".tier-list");
+            const tierList = btn.closest(".subvarian-box").querySelector(".tier-list");
             if (tierList.children.length <= 1) {
                 alert("Minimal harus ada 1 baris harga pada setiap ukuran.");
                 return;
@@ -697,7 +771,12 @@
             const itemBaru = normalisasiKategori({ nama, tipe, catatan, subVarian });
 
             if (editIndex >= 0 && daftarHarga[editIndex]) {
+                const namaLama = daftarHarga[editIndex].nama;
                 daftarHarga[editIndex] = itemBaru;
+                if (namaLama !== itemBaru.nama && selectedPamfletNames.includes(namaLama)) {
+                    selectedPamfletNames = selectedPamfletNames.map(n => n === namaLama ? itemBaru.nama : n);
+                    simpanSelectedPamflet();
+                }
             } else {
                 daftarHarga.push(itemBaru);
             }
@@ -725,7 +804,12 @@
 
         function hapusItem(index) {
             if (!confirm("Hapus kategori beserta ukuran di dalamnya?")) return;
+            const dihapus = daftarHarga[index];
             daftarHarga.splice(index, 1);
+            if (dihapus) {
+                selectedPamfletNames = selectedPamfletNames.filter(n => n !== dihapus.nama);
+                simpanSelectedPamflet();
+            }
             simpanCache();
             resetForm();
             renderSemua();
@@ -769,6 +853,7 @@
         function renderSemua() {
             renderAdminList();
             renderPamflet();
+            updateSelectedBadge();
         }
 
         function renderAdminList() {
@@ -777,14 +862,20 @@
 
             daftarHarga.forEach((item, idx) => {
                 const subNames = item.subVarian.map(s => s.label).join(", ");
+                const checkedAttr = isItemSelected(item.nama) ? "checked" : "";
+                const safeNama = item.nama.replace(/'/g, "\\'").replace(/"/g, "&quot;");
+
                 const div = document.createElement("div");
-                div.className = "flex items-center justify-between bg-white border border-amber-900/15 rounded-2xl p-3";
+                div.className = `flex items-center justify-between gap-2 border rounded-2xl p-3 transition ${isItemSelected(item.nama) ? 'bg-emerald-50/60 border-emerald-300' : 'bg-white border-amber-900/15'}`;
                 div.innerHTML = `
-                    <div>
-                        <p class="font-bold text-sm text-stone-900">${item.nama}</p>
-                        <p class="text-[11px] text-stone-500">Kolom/Ukuran: ${subNames}</p>
-                    </div>
-                    <div class="flex gap-1">
+                    <label class="flex items-start gap-2.5 cursor-pointer flex-1 min-w-0">
+                        <input type="checkbox" ${checkedAttr} onchange="toggleItemPamflet('${safeNama}', this.checked)" class="mt-1 w-4 h-4 accent-emerald-700 rounded cursor-pointer shrink-0">
+                        <div class="min-w-0">
+                            <p class="font-bold text-sm text-stone-900 truncate">${item.nama}</p>
+                            <p class="text-[11px] text-stone-500 truncate">Kolom/Ukuran: ${subNames}</p>
+                        </div>
+                    </label>
+                    <div class="flex gap-1 shrink-0">
                         <button type="button" onclick="editItem(${idx})" class="text-amber-700 hover:bg-amber-50 p-2 rounded-lg text-xs cursor-pointer" title="Edit">
                             <i class="fas fa-edit"></i>
                         </button>
@@ -862,10 +953,24 @@
         function renderPamflet() {
             const colLeft = document.getElementById("pamflet-col-left");
             const colRight = document.getElementById("pamflet-col-right");
+            const emptyEl = document.getElementById("pamflet-empty-state");
+            const gridEl = document.getElementById("pamflet-cards-grid");
+
             colLeft.innerHTML = "";
             colRight.innerHTML = "";
 
-            daftarHarga.forEach((item, idx) => {
+            const itemTerpilih = daftarHarga.filter(item => isItemSelected(item.nama));
+
+            if (itemTerpilih.length === 0) {
+                emptyEl.classList.remove("hidden");
+                gridEl.classList.add("hidden");
+                return;
+            }
+
+            emptyEl.classList.add("hidden");
+            gridEl.classList.remove("hidden");
+
+            itemTerpilih.forEach((item, idx) => {
                 const card = buatKartuPamflet(item, idx);
                 if (idx % 2 === 0) {
                     colLeft.appendChild(card);
@@ -876,6 +981,12 @@
         }
 
         async function downloadPamflet(format) {
+            const itemTerpilih = daftarHarga.filter(item => isItemSelected(item.nama));
+            if (itemTerpilih.length === 0) {
+                alert("Centang minimal 1 item terlebih dahulu sebelum mengunduh pamflet.");
+                return;
+            }
+
             const area = document.getElementById("pamflet-area");
             const canvas = await html2canvas(area, {
                 scale: 2,
