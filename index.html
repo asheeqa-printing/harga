@@ -70,7 +70,7 @@
 <body class="text-slate-800 min-h-screen p-4 md:p-8">
 
     <script>
-        const HARGA_API_URL = "https://script.google.com/macros/s/AKfycbz1IMWmOwhsjpVaQCZu5caC-TId_Xi2ySdLuskxiG_rS4yoG02ak3TdrYril4YpcYKe/exec";
+        const HARGA_API_URL = "https://script.google.com/macros/s/AKfycby705MJ8hiMRTo5dTijrZduymbGzNvHDu1E_6rOrAk1_4DQXL4Dd0Q_XMEr4uBM4wDK/exec";
         const LOGO_URL = "https://lh3.googleusercontent.com/d/1F055wulsiC-LDjW_NMZ4yXsMSCDj53TW";
         const HARGA_CACHE_KEY = "asheeqa_pamflet_shared_harga_v1";
         const PAMFLET_META_KEY = "asheeqa_pamflet_meta_v2";
@@ -88,12 +88,15 @@
                         <span id="badge-jumlah-terpilih" class="text-[10px] font-extrabold uppercase tracking-wider bg-emerald-100 text-emerald-900 border border-emerald-300 px-2.5 py-0.5 rounded-full">
                             0 Item di Pamflet
                         </span>
+                        <span id="status-sync" class="text-[10px] font-bold bg-amber-100 text-amber-900 border border-amber-300 px-2.5 py-0.5 rounded-full">
+                            Siap
+                        </span>
                     </div>
                     <p class="text-xs text-stone-600 font-medium mt-0.5">Pilih item tertentu saja agar pamflet fokus ke barang yang ingin ditawarkan</p>
                 </div>
             </div>
             <div class="flex flex-wrap gap-2">
-                <button type="button" onclick="muatDariCloud()" class="bg-amber-100/80 hover:bg-amber-200/80 text-stone-800 border border-amber-300 px-4 py-2.5 rounded-xl font-bold text-xs flex items-center gap-2 transition cursor-pointer">
+                <button type="button" onclick="muatDariCloud(true)" class="bg-amber-100/80 hover:bg-amber-200/80 text-stone-800 border border-amber-300 px-4 py-2.5 rounded-xl font-bold text-xs flex items-center gap-2 transition cursor-pointer">
                     <i class="fas fa-sync-alt"></i> Sinkron Cloud
                 </button>
                 <button type="button" onclick="downloadPamflet('png')" class="bg-emerald-700 hover:bg-emerald-800 text-white px-4 py-2.5 rounded-xl font-bold text-xs flex items-center gap-2 transition shadow-sm cursor-pointer">
@@ -210,7 +213,7 @@
                             <div id="subvarian-container" class="space-y-4"></div>
                         </div>
 
-                        <button type="submit" class="w-full bg-gradient-to-r from-emerald-700 to-teal-700 hover:from-emerald-800 hover:to-teal-800 text-white font-bold py-3.5 rounded-2xl shadow-md transition text-sm cursor-pointer">
+                        <button type="submit" id="btn-simpan-item" class="w-full bg-gradient-to-r from-emerald-700 to-teal-700 hover:from-emerald-800 hover:to-teal-800 text-white font-bold py-3.5 rounded-2xl shadow-md transition text-sm cursor-pointer">
                             <i class="fas fa-save mr-1"></i> Simpan ke Daftar Harga
                         </button>
                     </form>
@@ -385,6 +388,15 @@
         let daftarHarga = [];
         let pamfletMeta = JSON.parse(JSON.stringify(DEFAULT_META));
         let selectedPamfletNames = [];
+
+        function setSyncStatus(text, isError = false) {
+            const el = document.getElementById("status-sync");
+            if (!el) return;
+            el.innerText = text;
+            el.className = isError
+                ? "text-[10px] font-bold bg-rose-100 text-rose-900 border border-rose-300 px-2.5 py-0.5 rounded-full"
+                : "text-[10px] font-bold bg-amber-100 text-amber-900 border border-amber-300 px-2.5 py-0.5 rounded-full";
+        }
 
         function simpanSelectedPamflet() {
             localStorage.setItem(PAMFLET_SELECTED_KEY, JSON.stringify(selectedPamfletNames));
@@ -623,7 +635,7 @@
                 catatan: String(item.catatan || "").trim(),
                 subVarian: [
                     {
-                        label: "Standar",
+                        label: item.satuan || "Standar",
                         tiers: fallbackTiers
                     }
                 ]
@@ -632,6 +644,46 @@
 
         function simpanCache() {
             localStorage.setItem(HARGA_CACHE_KEY, JSON.stringify(daftarHarga));
+        }
+
+        async function kirimKeCloudHarga(itemsArray) {
+            setSyncStatus("Menyimpan ke Cloud...");
+            try {
+                const payloadList = itemsArray.map(it => {
+                    const firstSub = (Array.isArray(it.subVarian) && it.subVarian[0]) ? it.subVarian[0] : null;
+                    const tiers = firstSub && Array.isArray(firstSub.tiers)
+                        ? firstSub.tiers
+                        : [{ minQty: 1, maxQty: "", harga: 0 }];
+                    const hargaUtama = tiers.length > 0 ? Number(tiers[0].harga || 0) : 0;
+
+                    return {
+                        nama: it.nama,
+                        satuan: firstSub ? firstSub.label : "pcs",
+                        catatan: it.catatan || "",
+                        tipe: it.tipe || "normal",
+                        tiers: tiers,
+                        subVarian: it.subVarian || [],
+                        harga: hargaUtama
+                    };
+                });
+
+                await fetch(HARGA_API_URL, {
+                    method: "POST",
+                    mode: "no-cors",
+                    headers: { "Content-Type": "text/plain" },
+                    body: JSON.stringify({
+                        tipe: "SimpanKategori",
+                        list: payloadList
+                    })
+                });
+                setTimeout(async () => {
+                    await muatDariCloud(false);
+                    setSyncStatus("Tersimpan di Cloud");
+                }, 1200);
+            } catch (e) {
+                console.error("Gagal kirim ke cloud:", e);
+                setSyncStatus("Gagal kirim Cloud", true);
+            }
         }
 
         function loadAwal() {
@@ -654,7 +706,6 @@
 
             if (daftarHarga.length === 0) {
                 daftarHarga = DEFAULT_DATA.map(normalisasiKategori);
-                simpanCache();
             }
 
             loadSelectedPamflet();
@@ -662,17 +713,28 @@
             renderSemua();
         }
 
-        async function muatDariCloud() {
+        async function muatDariCloud(showAlertIfEmpty = false) {
+            setSyncStatus("Sinkronisasi...");
             try {
-                const res = await fetch(`${HARGA_API_URL}?action=getKategori`);
+                const res = await fetch(`${HARGA_API_URL}?action=getKategori&t=${Date.now()}`);
                 const data = await res.json();
-                if (Array.isArray(data) && data.length > 0) {
-                    daftarHarga = data.map(normalisasiKategori).filter(i => i.nama);
-                    simpanCache();
-                    renderSemua();
+                if (Array.isArray(data)) {
+                    const normal = data.map(normalisasiKategori).filter(i => i.nama);
+                    if (normal.length > 0) {
+                        daftarHarga = normal;
+                        simpanCache();
+                        renderSemua();
+                        setSyncStatus("Tersinkron");
+                        return;
+                    }
+                }
+                setSyncStatus("Cloud Kosong");
+                if (showAlertIfEmpty) {
+                    alert("Data di spreadsheet masih kosong. Klik Simpan ke Daftar Harga untuk mengirim data ke spreadsheet.");
                 }
             } catch (e) {
                 console.error("Sinkron cloud gagal:", e);
+                setSyncStatus("Mode Lokal", true);
             }
         }
 
@@ -748,7 +810,7 @@
             btn.closest(".tier-row").remove();
         }
 
-        function simpanItem(e) {
+        async function simpanItem(e) {
             e.preventDefault();
             const nama = document.getElementById("input-nama").value.trim();
             const tipe = document.getElementById("input-tipe").value;
@@ -787,6 +849,7 @@
             simpanCache();
             resetForm();
             renderSemua();
+            await kirimKeCloudHarga(daftarHarga);
         }
 
         function editItem(index) {
@@ -805,7 +868,7 @@
             item.subVarian.forEach(sv => tambahSubVarian(sv));
         }
 
-        function hapusItem(index) {
+        async function hapusItem(index) {
             if (!confirm("Hapus kategori beserta ukuran di dalamnya?")) return;
             const dihapus = daftarHarga[index];
             daftarHarga.splice(index, 1);
@@ -816,6 +879,7 @@
             simpanCache();
             resetForm();
             renderSemua();
+            await kirimKeCloudHarga(daftarHarga);
         }
 
         function resetForm() {
@@ -998,7 +1062,6 @@
             singleWrap.classList.add("hidden");
             gridEl.classList.remove("hidden");
 
-            // Urutkan item dari bobot tinggi terbesar ke terkecil agar penempatan ke kolom lebih pendek paling seimbang
             const indexedWithWeight = itemTerpilih
                 .map((item, origIdx) => ({ item, origIdx, weight: estimasiBobotTinggi(item) }))
                 .sort((a, b) => b.weight - a.weight);
@@ -1041,9 +1104,9 @@
             link.click();
         }
 
-        window.onload = function() {
+        window.onload = async function() {
             loadAwal();
-            muatDariCloud();
+            await muatDariCloud(false);
         };
     </script>
 </body>
